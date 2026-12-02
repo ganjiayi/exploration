@@ -7,7 +7,7 @@ window.ADVENT_CONFIG = {
   /* Who the calendar is for, and who it is from.
      These replace {name} and {from} anywhere in messages.js. */
   partnerName: "my love",
-  fromName: "Me",
+  fromName: "Jiayi",
 
   /* The birthday. Door 13 opens on this date; door 1 opens 12 days before.
      Leave `year` as null to always count down to the next upcoming birthday,
