@@ -1,0 +1,100 @@
+# Advent of Love 🎄♥
+
+A gingerbread Christmas village with **13 little doors**, one for each day of the countdown to a birthday on the 13th. Each door opens a hand-painted gift card with a romantic message. Door 13 is the birthday itself, with confetti and candles to blow out.
+
+It is plain HTML, CSS and JavaScript, with no build step and no dependencies apart from two Google Fonts.
+
+## Run it
+
+**Quickest:** double-click `index.html` to open it in a browser.
+
+**With a local server** (recommended if you add audio files):
+
+```bash
+cd birthday-advent
+python3 -m http.server 8000
+# then visit http://localhost:8000
+```
+
+**Share it with your partner:** upload the `birthday-advent` folder to any static host (GitHub Pages, Netlify, Vercel or Cloudflare Pages) and send them the link.
+
+## Customise it
+
+Edit only two files for everyday changes. Save, then refresh the browser.
+
+### 1. `js/config.js`: names, birthday and page copy
+
+| Setting | What it does |
+| --- | --- |
+| `partnerName` | Replaces `{name}` in messages and page copy |
+| `fromName` | Replaces `{from}` (your name, used in sign-offs) |
+| `birthday` | `{ month: 12, day: 13, year: null }`. Door 13 opens on this date and door 1 opens 12 days earlier. With `year: null` it always counts down to the next upcoming birthday. Set a year to pin it. |
+| `celebrateForDays` | How long all doors stay open after the birthday before the calendar rolls over to next year |
+| `pageTitle`, `eyebrow`, `lede` | Header text |
+| `houseTitle`, `houseSubtitle`, `hangingSign` | Text on the gingerbread house |
+| `defaultSignoff` | Sign-off used when a message has none |
+| `previewAllDoors` | `true` unlocks every door (useful while writing) |
+
+The birthday doesn't have to be in December. Any month works, and door 1 can fall in the previous month.
+
+### 2. `js/messages.js`: the 13 messages
+
+Each door is one object:
+
+```js
+{
+  day: 3,
+  icon: "gift",            // see list below
+  color: "cream",          // "cream" | "red" | "green"
+  title: "A Gift With No Wrapping",
+  message: [
+    "First paragraph.",
+    "A poem or list:\nline two\nline three",   // \n = line break
+  ],
+  signoff: "Yours, {from}",                     // optional
+  song: { title: "White Christmas", artist: "Bing Crosby", src: "audio/day3.mp3" }, // optional
+}
+```
+
+- **Icons:** `snowman`, `holly`, `gift`, `star`, `lantern`, `mittens`, `stockings`, `wreath`, `cocoa`, `gingerbread`, `candyCanes`, `bell`, `cake`. An unknown icon falls back to a heart, and a warning appears in the console.
+- **Songs:** with no `src`, the song is shown as "Today's song". Add `src` pointing to an audio file (for example, put `day3.mp3` in a new `audio/` folder) and a player appears in the card. Use recordings you have the right to share. A voice memo of you works well.
+- Keep exactly one entry per day from 1 to 13. The app warns in the browser console if one is missing or duplicated.
+
+### Look and feel
+
+- **Colours:** CSS variables at the top of `css/styles.css` (`--cranberry`, `--forest`, `--cream`, `--gold`, `--ginger` and others).
+- **Fonts:** *Mountains of Christmas* (`--font-display`) is used only for the page title and the house title. Everything else uses *Delius* (`--font-body`).
+- **Illustrations:** `js/icons.js` holds every door icon and decoration as a small inline SVG. To add your own icon, add a key there and use it in `messages.js`.
+- **Village backdrop and roof:** generated in `js/scenery.js`. Change `seed` to repaint the village differently.
+
+## Testing tricks
+
+Add these to the URL:
+
+| URL | Effect |
+| --- | --- |
+| `index.html?preview` | Unlocks all 13 doors |
+| `index.html?today=2026-12-13` | Pretends today is that date (try the birthday itself) |
+| `index.html?today=2026-12-05&preview` | Both at once |
+
+Opened doors are remembered in the browser's `localStorage`. To re-wrap them, use **"Close all the doors again"** in the footer.
+
+## How it works
+
+```
+birthday-advent/
+├── index.html        Page structure and the gift-card <dialog>
+├── css/styles.css    All styling, animation and responsive layout
+└── js/
+    ├── config.js     ✏️  Names, birthday date, page copy
+    ├── messages.js   ✏️  The 13 messages
+    ├── icons.js      Watercolour-style SVG illustrations
+    ├── scenery.js    Paints the village backdrop and gingerbread roof
+    ├── effects.js    Snowfall and confetti (canvas)
+    └── app.js        Door locking, gift card, countdown, birthday mode
+```
+
+- **Unlocking:** door *n* unlocks at local midnight, `13 − n` days before the birthday. Clicking a locked door makes it wiggle and shows the date it opens.
+- **Responsive:** 3 doors per row on phones, 4 on tablets and 6 on desktops. The birthday door always sits centred between two glowing windows.
+- **Accessibility:** every door is a real `<button>` with a descriptive label ("Day 5, ready to open"). The gift card is a native modal `<dialog>`, so focus stays inside it, <kbd>Esc</kbd> closes it, and focus returns to the door afterwards. <kbd>←</kbd> and <kbd>→</kbd> move between unlocked days. Animations, snowfall and confetti respect *prefers-reduced-motion*.
+- **Birthday mode:** on the birthday the header switches to a celebration, confetti falls when the page loads, and door 13 has candles to blow out.
