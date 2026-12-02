@@ -156,10 +156,12 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 0 0 3px var(--ginger-dark), 0 8px 18px rgba(60, 25, 10, .35), inset 0 0 0 2px rgba(201, 154, 62, .5);
 }
 .house__sign-bow {
-  position: absolute; left: 50%; top: 0; width: clamp(64px, 14vw, 104px);
-  transform: translate(-50%, -62%);
+  position: absolute; left: 50%; top: 0;
+  width: clamp(96px, 22vw, 170px); height: auto;
+  transform: translate(-50%, -64%);
+  pointer-events: none; user-select: none;
+  filter: drop-shadow(0 4px 4px rgba(80, 10, 10, .3));
 }
-.house__sign-bow svg { width: 100%; height: auto; display: block; }
 .house__title {
   margin: 0;
   font-family: var(--font-display);
