@@ -44,7 +44,7 @@ birthday-advent/
 └── js/
     ├── config.js         ✏️ Names, birthday, page copy
     ├── messages.js       ✏️ The 13 messages
-    ├── icons.js          Image list + small SVG details (padlock, buttons)
+    ├── icons.js          Image list + small SVG button icons
     ├── scenery.js        Paints the gingerbread roof (SVG)
     ├── effects.js        Snowfall + confetti (canvas)
     └── app.js            Dates, doors, gift card, countdown, birthday mode
@@ -211,6 +211,7 @@ All artwork is watercolour illustration supplied as image sheets, cut out into t
 | **Christmas items grid** (cream paper, dashed cells, 23 items) | tree, holly, gifts, stars, candle, snowflakes ×3, stockings (first two of three), wreath, cocoa, gingerbread man, candy canes, bell, cake, heart, berries, ornaments ×6 (red, blue, gold, purple, teal, pink) | `assets/stickers/*.webp` |
 | **Bow, ribbons and snow** (cream paper) | big red-and-gold bow, left ribbon garland, right ribbon garland, snow pile with icicles | `assets/modal/bow.webp`, `ribbonLeft.webp`, `ribbonRight.webp`, `snow.webp` |
 | **Snowman and lantern** (cream paper) | snowman in top hat and plaid scarf, glowing lantern with holly and pine cone | `assets/scene/snowman.webp`, `lantern.webp` |
+| **Padlock** (already transparent PNG: gold padlock with a red bow, holly and pine) | the whole padlock | `assets/stickers/lock.webp` (200px) |
 | **"Advent of Love" sign** (already transparent PNG) | the whole sign: plaque, bow, greenery, flowers, pine cones | `assets/scene/sign.webp` |
 | **Night village scene** (full painting) | used whole as the page background | `assets/scene/background.webp` |
 
@@ -396,6 +397,7 @@ It sits in a fixed, full-screen layer (`.village`) as an `<img>` with `object-fi
   | 13 | 104% | 0 | 0 | no |
 
   Each pile sits on the arch, raised by half its own height.
+- **Locked doors:** the painted padlock hangs over the bottom-right corner, `clamp(30px, 9vw, 44px)` wide, tilted 8° with a soft shadow. It pops in when a door is locked and disappears once it unlocks.
 - **Behind the leaf:** a warm golden glow with a beating red heart, revealed when the door opens.
 
 ### 5.6 Gift card (modal)
@@ -495,7 +497,7 @@ Everything respects `prefers-reduced-motion`. With it on, animations are cut to 
    - List the sticker names.
    - Build `<img>` tags for them. The cake is a stack of the lit and blown-out pictures plus four smoke puffs.
    - Map the decorations: heart, candy canes, gingerbread, star, red and gold ornaments, berries, snowman, lantern, gifts.
-   - Keep inline SVGs for the padlock, the × and the arrows.
+   - The padlock is `lock.webp`. Keep inline SVGs only for the ×, the arrows and the heart behind each door.
 6. **`scenery.js`:** build the roof as in section 5.4, and add the background image as in 5.3.
 7. **`effects.js`:**
    - Snow: a canvas of up to 170 drifting flakes, scaled to the screen area.
