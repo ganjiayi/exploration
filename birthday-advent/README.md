@@ -66,7 +66,7 @@ Each door is one object:
 - **Colours:** CSS variables at the top of `css/styles.css` (`--cranberry`, `--forest`, `--cream`, `--gold`, `--ginger` and others).
 - **Fonts:** *Mountains of Christmas* (`--font-display`) is used only for the page title and the house title. Everything else uses *Delius* (`--font-body`).
 - **Illustrations:** the door and gift-card pictures are watercolour cutouts in `assets/stickers/` (transparent `.webp`, about 300px). To add your own, save a transparent image there (for example `snowman.webp`), add its name to the `STICKERS` list in `js/icons.js`, and use it in `messages.js`. `cake.webp` has a partner `cakeOut.webp` with the candles blown out, which is used when the wish button is pressed. Small frame details (bows, garland, padlock, the snowman and lantern) are inline SVGs in the same file.
-- **Village backdrop and roof:** generated in `js/scenery.js`. Change `seed` to repaint the village differently.
+- **Village backdrop:** the painting `assets/scene/background.webp`. Replace that file to change the scene. The gingerbread roof is drawn in `js/scenery.js`.
 
 ## Testing tricks
 
@@ -91,7 +91,7 @@ birthday-advent/
     ├── config.js     ✏️  Names, birthday date, page copy
     ├── messages.js   ✏️  The 13 messages
     ├── icons.js      Picture list and small SVG decorations
-    ├── scenery.js    Paints the village backdrop and gingerbread roof
+    ├── scenery.js    Paints the gingerbread roof
     ├── effects.js    Snowfall and confetti (canvas)
     └── app.js        Door locking, gift card, countdown, birthday mode
 ```

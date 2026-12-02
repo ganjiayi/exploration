@@ -45,7 +45,7 @@ birthday-advent/
     ├── config.js         ✏️ Names, birthday, page copy
     ├── messages.js       ✏️ The 13 messages
     ├── icons.js          Image list + small SVG details (padlock, buttons)
-    ├── scenery.js        Paints the village backdrop and gingerbread roof (SVG)
+    ├── scenery.js        Paints the gingerbread roof (SVG)
     ├── effects.js        Snowfall + confetti (canvas)
     └── app.js            Dates, doors, gift card, countdown, birthday mode
 ```
@@ -202,7 +202,7 @@ A `\n` inside a paragraph becomes a line break, which is useful for lists and po
 
 ## 4. Artwork
 
-All artwork is watercolour illustration supplied as image sheets, cut out into transparent `.webp` files. Only the night village backdrop, the gingerbread roof and the small UI details are drawn in code.
+All artwork is watercolour illustration supplied as image sheets, cut out into transparent `.webp` files. Only the gingerbread roof and the small UI details are drawn in code.
 
 ### 4.1 Source sheets and what came from each
 
@@ -212,6 +212,7 @@ All artwork is watercolour illustration supplied as image sheets, cut out into t
 | **Bow, ribbons and snow** (cream paper) | big red-and-gold bow, left ribbon garland, right ribbon garland, snow pile with icicles | `assets/modal/bow.webp`, `ribbonLeft.webp`, `ribbonRight.webp`, `snow.webp` |
 | **Snowman and lantern** (cream paper) | snowman in top hat and plaid scarf, glowing lantern with holly and pine cone | `assets/scene/snowman.webp`, `lantern.webp` |
 | **"Advent of Love" sign** (already transparent PNG) | the whole sign: plaque, bow, greenery, flowers, pine cones | `assets/scene/sign.webp` |
+| **Night village scene** (full painting) | used whole as the page background | `assets/scene/background.webp` |
 
 The `stickers` sheet also gives `cakeOut.webp`, a copy of the cake with the flames erased (see 4.3).
 
@@ -334,7 +335,7 @@ A hidden `<svg>` at the top of the body defines:
 
 ### 5.2 Page stack (front to back)
 
-1. **Village backdrop**: fixed, full screen, SVG built by `scenery.js`. Details in 5.3.
+1. **Village backdrop**: fixed, full screen, the painted background image. Details in 5.3.
 2. **Snow canvas**: fixed, full screen, with pointer events off.
 3. **Header**: eyebrow, title, intro and countdown, centred in cream text with a soft dark shadow.
 4. **The house**: the roof SVG with the sign on top, the gingerbread body holding the door grid, a snowbank at the base, and decorations around it.
@@ -342,22 +343,11 @@ A hidden `<svg>` at the top of the body defines:
 6. **Gift card**: a native `<dialog>` in the browser's top layer.
 7. **Toast**: fixed at the bottom.
 
-### 5.3 Village backdrop (`scenery.js` → `buildVillage`)
+### 5.3 Village backdrop
 
-The scene is drawn in a 1600×900 viewBox with `preserveAspectRatio="xMidYMax slice"`, so it always fills the screen from the bottom. A seeded random generator (seed 1213) means the village looks the same on every visit. Layers, back to front:
+The backdrop is a painted watercolour scene, `assets/scene/background.webp` (1672×941). It shows a starry night sky, half-timbered houses with glowing windows and street lamps on both sides, a church on a hill, snowy pine forest, holly in the corners, and a snowy valley in the middle where the house stands.
 
-- Night-sky gradient (`#1b2a50` → `#3a5384` → `#7f96c0` → `#c3cfe3`) with blurred painterly cloud washes and a soft moon at (1310, 150).
-- 70 twinkling stars across the top third.
-- Two ranges of blue mountains with snowy peaks.
-- A row of small far-away houses across the whole width, in muted blues, with snowy roofs and some lit windows.
-- A church with a gold cross and lit windows on the right.
-- A line of dark pine trees.
-- A snowy middle ground.
-- Bigger near houses on the left (x up to 470) and right (x from 1140), in cream, pink and sage, some half-timbered, with chimneys, lit windows, window-sill snow and doors.
-- A lit Christmas tree in the square with twinkling baubles and a gold star.
-- Two street lamps with glowing halos.
-- Foreground snow drifts.
-- A displacement filter (`v-wash`) wobbling every edge so it all looks hand-painted, plus a paper-grain vignette on top.
+It sits in a fixed, full-screen layer (`.village`) as an `<img>` with `object-fit: cover; object-position: 50% 100%`, so it always fills the screen from the bottom and stays put while the page scrolls. A soft dark vignette sits on top.
 
 ### 5.4 Gingerbread house
 
@@ -454,7 +444,7 @@ The scene is drawn in a 1600×900 viewBox with `preserveAspectRatio="xMidYMax sl
 | Card closing | Shrinks down with a slight opposite tilt (0.32s) |
 | Switching days | Quick turn-out, then the bounce back in |
 | Scene pieces | The medallion, cane, cookie and banner pop in one after another |
-| Ambient | Snowfall, twinkling stars and bulbs, glowing windows, the swaying hanging sign, swinging ornaments, floating hearts, the lantern glow |
+| Ambient | Snowfall, twinkling bulbs, glowing windows, the swaying hanging sign, swinging ornaments, floating hearts, the lantern glow |
 | Birthday | Confetti of hearts, stars, ribbons and dots in the palette: a centre burst plus two side cannons |
 | Blow out the candles | The cake fades to the blown-out version, smoke puffs rise and loop, and confetti bursts |
 
@@ -499,14 +489,14 @@ Everything respects `prefers-reduced-motion`. With it on, animations are cut to 
 2. **Artwork:** cut the pieces as in section 4 into `assets/stickers`, `assets/modal` and `assets/scene`, and make `cakeOut.webp`.
 3. **`index.html`:**
    - Head: the font links and the stylesheet.
-   - Body, in order: hidden SVG defs (`#wc`, `#gold`), village `<svg>`, snow `<canvas>`, skip link, header, house (roof SVG + sign `<img>` + hidden `<h2>`, body with two light strands, door `<ol>`, progress pill, snowbank, decorations), footer, gift `<dialog>`, toast, then the six scripts.
+   - Body, in order: hidden SVG defs (`#wc`, `#gold`), village background `<img>`, snow `<canvas>`, skip link, header, house (roof SVG + sign `<img>` + hidden `<h2>`, body with two light strands, door `<ol>`, progress pill, snowbank, decorations), footer, gift `<dialog>`, toast, then the six scripts.
 4. **`config.js` and `messages.js`:** copy the text exactly from section 3.
 5. **`icons.js`:**
    - List the sticker names.
    - Build `<img>` tags for them. The cake is a stack of the lit and blown-out pictures plus four smoke puffs.
    - Map the decorations: heart, candy canes, gingerbread, star, red and gold ornaments, berries, snowman, lantern, gifts.
    - Keep inline SVGs for the padlock, the × and the arrows.
-6. **`scenery.js`:** build the village and roof as in sections 5.3–5.4.
+6. **`scenery.js`:** build the roof as in section 5.4, and add the background image as in 5.3.
 7. **`effects.js`:**
    - Snow: a canvas of up to 170 drifting flakes, scaled to the screen area.
    - Confetti: a canvas with burst and celebrate helpers.

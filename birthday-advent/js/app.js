@@ -107,7 +107,6 @@
     $("decor-gifts").innerHTML = SCENE.gifts;
     $("decor-snowman").innerHTML = SCENE.snowman;
 
-    window.ADVENT_SCENERY.buildVillage($("village"));
     window.ADVENT_SCENERY.buildRoof($("roof"));
 
     // twinkling fairy lights down both sides of the house
