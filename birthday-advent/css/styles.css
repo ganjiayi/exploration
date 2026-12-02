@@ -552,9 +552,10 @@ button { font: inherit; color: inherit; }
 .gift {
   width: 100%; height: 100%;
   max-width: none; max-height: none;
-  margin: 0; padding: 48px 14px 24px;
+  margin: 0; padding: 72px 14px 24px;
   border: 0;
   background: transparent;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -597,22 +598,34 @@ button { font: inherit; color: inherit; }
 .gift.is-closing .gift__card { animation: card-out .32s ease-in forwards; }
 .gift__card.is-turning { animation: card-turn-out .22s ease-in forwards; }
 
-.gift__bow {
-  position: absolute; left: 50%; top: 0; z-index: 2;
-  width: 120px;
-  transform: translate(-50%, -58%);
-  pointer-events: none;
-  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .25));
+/* painted trimmings: snow along the top, a bow, ribbon garlands down both sides */
+.gift__snow, .gift__bow, .gift__ribbon { position: absolute; pointer-events: none; user-select: none; }
+.gift__snow {
+  z-index: 2;
+  left: -3%; width: 106%;
+  top: clamp(-30px, -5vw, -20px);
+  height: clamp(52px, 14vw, 74px);
+  object-fit: fill;
+  filter: drop-shadow(0 3px 3px rgba(60, 80, 120, .18));
 }
-.gift__bow svg { display: block; width: 100%; height: auto; }
-
-.gift__garland { position: absolute; top: -8px; width: 44%; pointer-events: none; }
-.gift__garland svg { display: block; width: 100%; height: auto; }
-.gift__garland--left { left: -6px; }
-.gift__garland--right { right: -6px; transform: scaleX(-1); }
+.gift__bow {
+  z-index: 3;
+  left: 50%; top: 0;
+  width: clamp(150px, 42vw, 200px);
+  transform: translate(-50%, -60%);
+  filter: drop-shadow(0 5px 5px rgba(80, 10, 10, .28));
+}
+.gift__ribbon {
+  z-index: 2;
+  top: clamp(14px, 4vw, 26px);
+  width: clamp(54px, 15vw, 92px);
+  filter: drop-shadow(0 4px 5px rgba(60, 20, 10, .22));
+}
+.gift__ribbon--left { left: clamp(-46px, -4vw, -12px); }
+.gift__ribbon--right { right: clamp(-46px, -4vw, -12px); }
 
 .gift__x {
-  position: absolute; right: -10px; top: -12px; z-index: 3;
+  position: absolute; right: -10px; top: -12px; z-index: 4;
   width: 44px; height: 44px;
   display: grid; place-items: center;
   padding: 0;
@@ -764,8 +777,7 @@ body.is-birthday .hero__title { text-shadow: 0 0 24px rgba(255, 210, 120, .6), 0
 @media (min-width: 640px) {
   .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .stage { padding: 26px 24px 56px; }
-  .gift { padding: 64px 24px 32px; }
-  .gift__bow { width: 140px; }
+  .gift { padding: 92px 24px 32px; }
 }
 @media (min-width: 1000px) {
   .house { width: min(100%, 1040px); }

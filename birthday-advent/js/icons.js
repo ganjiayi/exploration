@@ -62,14 +62,6 @@
         <path d="M-10-9C-16-12-22-11-25-8" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none" stroke-linecap="round"/>
         <ellipse rx="6" ry="5" fill="#9e2a2f"/><ellipse cx="-1.5" cy="-1.5" rx="2" ry="1.4" fill="#fff" opacity=".35"/>
       </g></svg>`,
-    garland: `<svg viewBox="0 0 160 46" aria-hidden="true" focusable="false"><g filter="url(#wc)">
-        <path d="M4 10c30 16 60 20 92 14" stroke="#2f5230" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="1 5"/>
-        <path d="M6 8l10 6M20 14l8-2M30 18l6 6M44 20l8-4M56 24l6 6M68 24l8-6M82 24l6 6" stroke="#4d7d45" stroke-width="5" stroke-linecap="round"/>
-        <path d="M100 22C92 10 80 8 72 12c4 1 3 5 6.5 5.5-2 3 .5 5.5 3.5 4.5 0 3.5 4.5 5 7 2.5 2 1 4.5-1 5-3.5z" fill="#3f6b3a"/>
-        <path d="M102 22c8-12 20-14 28-10-4 1-3 5-6.5 5.5 2 3-.5 5.5-3.5 4.5 0 3.5-4.5 5-7 2.5-2 1-4.5-1-5-3.5z" fill="#4d7d45"/>
-        <circle cx="98" cy="25" r="4.4" fill="#b8282f"/><circle cx="105" cy="24" r="4.4" fill="#c9343a"/><circle cx="101.5" cy="30" r="4.4" fill="#a8222a"/>
-        <circle cx="38" cy="22" r="2.6" fill="#c3272f"/><circle cx="64" cy="27" r="2.6" fill="#c99a3e"/><circle cx="18" cy="15" r="2.6" fill="#c99a3e"/>
-      </g></svg>`,
     lock: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="url(#gold)" stroke="#8a6424" stroke-width="1.2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="#8a6424" stroke-width="2"/><circle cx="12" cy="15" r="1.6" fill="#6b4a18"/></svg>`,
     close: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
     arrowLeft: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,

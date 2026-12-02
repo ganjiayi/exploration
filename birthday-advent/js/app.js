@@ -98,8 +98,6 @@
     $("house-subtitle").textContent = fill(CFG.houseSubtitle);
     $("hanging-sign").textContent = fill(CFG.hangingSign);
     $("sign-bow").innerHTML = DECOR.bow;
-    $("gift-bow").innerHTML = DECOR.bow;
-    document.querySelectorAll(".gift__garland").forEach((el) => (el.innerHTML = DECOR.garland));
     document.querySelector(".gift__x").innerHTML = DECOR.close;
     document.querySelector(".gift__cane").innerHTML = DECOR.candyCane;
     document.querySelector(".gift__cookie").innerHTML = DECOR.gingerbread;
