@@ -1,0 +1,855 @@
+/* ==================================================================
+   Birthday Advent — styles
+   Mobile first. Palette: cranberry, forest green, warm cream, antique
+   gold and gingerbread. Mountains of Christmas is used only for the
+   page title and the gingerbread house title; everything else is
+   Delius.
+   ================================================================== */
+
+:root {
+  --cranberry: #9e2a2f;
+  --cranberry-bright: #c3343a;
+  --cranberry-deep: #74191f;
+  --forest: #3f6b3a;
+  --forest-deep: #2c4a29;
+  --cream: #f8eedb;
+  --cream-deep: #ecdcbd;
+  --icing: #fffaf2;
+  --gold: #c99a3e;
+  --gold-light: #e8c77a;
+  --gold-deep: #8a6424;
+  --ginger: #c27d43;
+  --ginger-dark: #8f5226;
+  --ink: #4a2a1d;
+  --ink-soft: #6e4a38;
+  --night: #1b2a50;
+
+  --font-display: "Mountains of Christmas", "Delius", Georgia, serif;
+  --font-body: "Delius", "Trebuchet MS", system-ui, sans-serif;
+
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --wash-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html:has(dialog[open]) { overflow: hidden; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--night);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 3px; }
+
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 50;
+  background: var(--cream); color: var(--ink); padding: 10px 16px; border-radius: 999px;
+  text-decoration: none; transition: top .2s;
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- Backdrop: village + snowfall ---------- */
+.village { position: fixed; inset: 0; z-index: 0; }
+.village__art {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 100%;
+  user-select: none;
+}
+.village::after {
+  /* soft paper grain and a vignette for the painted look */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(12, 18, 40, .35));
+  mix-blend-mode: multiply;
+}
+
+.snow, .page-confetti {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 5;
+}
+.page-confetti { z-index: 6; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; z-index: 2;
+  text-align: center;
+  padding: max(28px, env(safe-area-inset-top)) 16px 8px;
+  color: var(--icing);
+  text-shadow: 0 2px 12px rgba(10, 16, 40, .6);
+}
+.hero__eyebrow {
+  margin: 0 0 4px;
+  font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--gold-light);
+}
+.hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 8.5vw, 4rem);
+  line-height: 1.05;
+  color: #fff6e6;
+}
+.hero__lede { margin: 10px auto 0; max-width: 34rem; font-size: clamp(.95rem, 3.4vw, 1.08rem); opacity: .95; }
+
+.countdown { margin: 16px auto 0; max-width: 30rem; }
+.countdown__label { margin: 0 0 8px; font-size: .9rem; color: var(--cream-deep); }
+.countdown__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.countdown__cell {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 4px 6px;
+  border-radius: 14px;
+  background: rgba(255, 250, 242, .14);
+  border: 1px solid rgba(232, 199, 122, .45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  text-shadow: none;
+}
+.countdown__value { font-size: clamp(1.4rem, 6vw, 2rem); line-height: 1.1; color: #fff6e6; font-variant-numeric: tabular-nums; }
+.countdown__unit { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-light); }
+.countdown__done {
+  display: inline-block; margin: 0; padding: 10px 18px; border-radius: 999px;
+  background: rgba(158, 42, 47, .8); border: 1px solid var(--gold-light); text-shadow: none;
+}
+
+/* ---------- Stage + gingerbread house ---------- */
+.stage {
+  position: relative; z-index: 2;
+  padding: 18px 12px 40px;
+  display: flex; justify-content: center;
+}
+
+.house {
+  position: relative;
+  width: min(100%, 820px);
+  filter: drop-shadow(0 18px 30px rgba(10, 14, 34, .45));
+}
+
+.house__roof { position: relative; margin-bottom: -2px; }
+.house__roof svg { display: block; width: 100%; height: auto; overflow: visible; }
+.roof-window { animation: window-glow 5s ease-in-out infinite; }
+
+.house__sign {
+  /* painted sign with bow, greenery and the title, hung across the gable */
+  position: absolute; z-index: 1; left: 50%; top: 13%;
+  transform: translateX(-50%);
+  width: clamp(250px, 70%, 640px);
+  pointer-events: none;
+}
+.house__sign-art {
+  display: block; width: 100%; height: auto;
+  user-select: none;
+  filter: drop-shadow(0 8px 10px rgba(60, 25, 10, .35));
+}
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.house__body {
+  position: relative;
+  padding: clamp(16px, 4vw, 30px) clamp(18px, 5vw, 46px) clamp(18px, 4vw, 30px);
+  border-radius: 0 0 22px 22px;
+  background:
+    var(--paper-noise),
+    radial-gradient(circle at 20% 30%, rgba(143, 82, 38, .5) 0 1.4px, transparent 2px) 0 0 / 23px 19px,
+    radial-gradient(circle at 70% 60%, rgba(241, 196, 140, .45) 0 1.1px, transparent 2px) 0 0 / 17px 21px,
+    radial-gradient(ellipse at 50% 0%, rgba(240, 176, 108, .6), transparent 65%),
+    linear-gradient(180deg, #c8834a, #b16c37);
+}
+.house__body::before, .house__body::after {
+  /* piped icing borders */
+  content: ""; position: absolute; pointer-events: none; border-radius: 0 0 16px 16px;
+}
+.house__body::before { inset: 0 7px 7px; border: 3px solid var(--icing); border-top: 0; opacity: .92; }
+.house__body::after { inset: 0 14px 14px; border: 4px dotted rgba(255, 250, 242, .85); border-top: 0; border-radius: 0 0 12px 12px; }
+
+.house__progress {
+  position: relative; z-index: 1;
+  margin: clamp(14px, 3vw, 22px) auto 0;
+  width: fit-content;
+  padding: 4px 14px;
+  font-size: .85rem;
+  color: var(--icing);
+  background: rgba(116, 25, 31, .75);
+  border: 1px solid var(--gold-light);
+  border-radius: 999px;
+}
+
+.house__snowbank {
+  position: relative; z-index: 3;
+  height: 34px; margin: -18px -4% 0;
+  background:
+    radial-gradient(ellipse 18% 70% at 10% 70%, var(--icing) 60%, transparent 62%),
+    radial-gradient(ellipse 22% 80% at 32% 75%, var(--icing) 60%, transparent 62%),
+    radial-gradient(ellipse 20% 75% at 55% 72%, var(--icing) 60%, transparent 62%),
+    radial-gradient(ellipse 22% 80% at 78% 76%, var(--icing) 60%, transparent 62%),
+    radial-gradient(ellipse 16% 70% at 94% 70%, var(--icing) 60%, transparent 62%);
+  filter: drop-shadow(0 -2px 3px rgba(120, 140, 170, .3));
+}
+
+/* fairy lights */
+.lights {
+  position: absolute; top: 6px; bottom: 26px; width: 12px;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  pointer-events: none;
+}
+.lights--left { left: -5px; }
+.lights--right { right: -5px; }
+.bulb {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, #ffd36a 55%, #e9a23a);
+  box-shadow: 0 0 6px 2px rgba(255, 205, 100, .75);
+  animation: bulb var(--dur, 2.6s) ease-in-out var(--delay, 0s) infinite;
+}
+.bulb:nth-child(3n) { background: radial-gradient(circle at 40% 35%, #fff, #ffefc4 60%, #f3cf7a); }
+
+/* ---------- Doors grid ---------- */
+.doors {
+  position: relative; z-index: 1;
+  list-style: none; margin: 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 22px) clamp(10px, 2.6vw, 20px);
+}
+.door-slot { min-width: 0; }
+
+.door {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 6.2;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 46% 46% 12px 12px / 34% 34% 12px 12px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.door:focus-visible { outline-offset: 5px; }
+
+.door__frame {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  perspective: 600px;
+  background: radial-gradient(ellipse at 50% 60%, #5a2e15, #3b1d0d);
+  box-shadow:
+    0 0 0 3px var(--icing),
+    0 0 0 5px rgba(143, 82, 38, .7),
+    inset 0 4px 10px rgba(0, 0, 0, .55);
+}
+.door__inside {
+  position: absolute; inset: 7%;
+  border-radius: inherit;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 55%, #fff1c2, #ffcb68 45%, #b66a2a 100%);
+  color: var(--cranberry-bright);
+  opacity: 0;
+  transition: opacity .4s;
+}
+.door__inside svg { width: 46%; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .7)); animation: heartbeat 1.6s ease-in-out infinite; }
+
+.door__leaf {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding: 14% 8% 8%;
+  transform-origin: 0% 50%;
+  transition: transform .7s var(--ease-out), box-shadow .7s;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25), inset 0 -10px 16px rgba(0, 0, 0, .12);
+}
+.door__leaf::before {
+  /* the painted inner panel line */
+  content: ""; position: absolute; inset: 7% 8% 6%;
+  border-radius: 46% 46% 8px 8px / 32% 32% 8px 8px;
+  border: 1.5px solid rgba(255, 255, 255, .35);
+  pointer-events: none;
+}
+.door__leaf::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--paper-noise); opacity: .9; mix-blend-mode: multiply;
+}
+
+.door--cream .door__leaf {
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, .8), transparent 45%),
+    radial-gradient(circle at 75% 85%, rgba(214, 180, 130, .55), transparent 55%),
+    var(--cream);
+  color: var(--ink);
+}
+.door--cream .door__leaf::before { border-color: rgba(158, 110, 60, .35); }
+.door--red .door__leaf {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(214, 90, 80, .75), transparent 50%),
+    radial-gradient(circle at 70% 85%, rgba(90, 15, 20, .55), transparent 55%),
+    var(--cranberry);
+  color: #fff6e6;
+}
+.door--green .door__leaf {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(120, 160, 100, .7), transparent 50%),
+    radial-gradient(circle at 70% 85%, rgba(20, 45, 20, .6), transparent 55%),
+    var(--forest);
+  color: #fff6e6;
+}
+
+.door__num {
+  position: relative; z-index: 1;
+  font-size: clamp(1.3rem, 6vw, 2.1rem);
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .25);
+}
+.door__icon { position: relative; z-index: 1; width: 78%; margin: 6% 0 4%; flex: 1; min-height: 0; }
+.door__icon { display: flex; justify-content: center; }
+.door__icon > img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(60, 25, 10, .3));
+}
+.door__icon > .cake-stack { height: 100%; filter: drop-shadow(0 2px 3px rgba(60, 25, 10, .3)); }
+
+/* watercolour cutouts */
+.sticker { display: block; max-width: 100%; user-select: none; -webkit-user-drag: none; }
+
+/* the birthday cake: lit and blown-out pictures stacked, with smoke */
+.cake-stack { position: relative; display: block; aspect-ratio: 254 / 304; max-width: 100%; }
+.cake-stack .sticker { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .5s ease; }
+.cake-stack .cake-out { opacity: 0; }
+.smoke {
+  position: absolute; left: var(--x); top: 4%;
+  width: 7%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(210, 205, 200, .9), rgba(210, 205, 200, 0) 70%);
+  opacity: 0; pointer-events: none;
+}
+.is-blown .cake-lit { opacity: 0; }
+.is-blown .cake-out { opacity: 1; }
+.is-blown .smoke { animation: smoke 2.4s ease-out .2s infinite; }
+.is-blown .smoke:nth-of-type(2n) { animation-delay: .7s; }
+.is-blown .smoke:nth-of-type(3) { animation-delay: 1.1s; }
+
+.door__hinge {
+  position: absolute; left: 3%; width: 7%; height: 9%; z-index: 1;
+  border-radius: 2px 4px 4px 2px;
+  background: linear-gradient(90deg, #f3d98f, var(--gold) 55%, var(--gold-deep));
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+}
+.door__hinge--top { top: 30%; }
+.door__hinge--bottom { bottom: 14%; }
+.door__knob {
+  position: absolute; right: 7%; top: 56%; z-index: 1;
+  width: 9%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 55%, var(--gold-deep));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+
+.door__snow {
+  /* painted snow pile resting on the door's arch */
+  position: absolute; z-index: 2;
+  left: calc(50% + var(--snow-x, 0%)); top: 0;
+  width: var(--snow-w, 92%); height: auto;
+  transform: translate(-50%, -52%) rotate(var(--snow-r, 0deg)) scaleX(var(--snow-flip, 1));
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(80, 100, 130, .3));
+}
+
+.door__lock {
+  position: absolute; right: -8px; bottom: -8px; z-index: 3;
+  width: clamp(30px, 9vw, 44px);
+  opacity: 0; transform: scale(.6) rotate(8deg);
+  transition: opacity .3s, transform .3s var(--ease-bounce);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4));
+}
+.door__lock .sticker { display: block; width: 100%; height: auto; }
+
+.door__tag {
+  position: absolute; left: 50%; bottom: -10px; z-index: 3;
+  transform: translateX(-50%) scale(.7);
+  padding: 2px 9px;
+  white-space: nowrap;
+  font-size: .68rem;
+  letter-spacing: .04em;
+  color: #fff6e6;
+  background: var(--cranberry-bright);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s, transform .3s var(--ease-bounce);
+}
+
+/* door states */
+.door:hover .door__leaf, .door:focus-visible .door__leaf { transform: rotateY(-12deg); }
+.door.is-locked { cursor: help; }
+.door.is-locked:hover .door__leaf, .door.is-locked:focus-visible .door__leaf { transform: rotateY(-4deg); }
+.door.is-locked .door__lock { opacity: 1; transform: rotate(8deg); }
+.door.is-locked .door__leaf { filter: saturate(.82); }
+
+.door.is-today { z-index: 3; animation: today-glow 2.4s ease-in-out infinite; }
+.door.is-today .door__tag { opacity: 1; transform: translateX(-50%); }
+
+.door.is-open .door__inside, .door.is-opening .door__inside { opacity: 1; }
+.door.is-open .door__leaf {
+  transform: rotateY(-34deg);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25), 8px 0 14px rgba(0, 0, 0, .35);
+}
+.door.is-open:hover .door__leaf, .door.is-open:focus-visible .door__leaf { transform: rotateY(-44deg); }
+.door.is-opening .door__leaf { transform: rotateY(-108deg); transition-duration: .65s; }
+.door.is-shaking { animation: wiggle .5s ease-in-out; }
+
+/* ---------- The birthday door (13) ---------- */
+.door-slot--final {
+  grid-column: 1 / -1;
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: clamp(14px, 5vw, 48px);
+  margin-top: clamp(6px, 2vw, 14px);
+}
+.door--final { width: clamp(140px, 40%, 230px); aspect-ratio: 5 / 6.6; }
+.door--final .door__num { font-size: clamp(1.8rem, 8vw, 2.8rem); }
+.door--final .door__icon { width: 60%; }
+.door--final .door__frame { box-shadow: 0 0 0 4px var(--gold-light), 0 0 0 7px var(--icing), 0 0 22px 6px rgba(255, 210, 120, .45), inset 0 4px 10px rgba(0, 0, 0, .55); }
+.door__label {
+  position: relative; z-index: 1;
+  margin-top: 4px;
+  font-size: clamp(.68rem, 2.4vw, .85rem);
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.window {
+  position: relative;
+  width: clamp(56px, 19%, 118px);
+  aspect-ratio: 3 / 4;
+  margin-bottom: 12%;
+  border-radius: 50% 50% 8px 8px / 40% 40% 8px 8px;
+  background: radial-gradient(ellipse at 50% 60%, #fff6cf, #ffcf6a 55%, #e08a2c);
+  border: 5px solid var(--icing);
+  box-shadow: 0 0 0 3px rgba(143, 82, 38, .7), 0 0 26px 6px rgba(255, 200, 90, .5);
+  display: grid; place-items: center;
+  color: rgba(158, 42, 47, .55);
+  animation: window-glow 5s ease-in-out infinite;
+}
+.window--right { animation-delay: -2.3s; }
+.window::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 47%, #8f5226 47% 53%, transparent 53%), linear-gradient(transparent 52%, #8f5226 52% 57%, transparent 57%);
+}
+.window::after {
+  /* windowsill snow */
+  content: ""; position: absolute; left: -12%; right: -12%; bottom: -12px; height: 12px;
+  background: var(--icing); border-radius: 8px 8px 4px 4px;
+}
+.window__heart { width: 30%; position: relative; z-index: 1; translate: 0 -20%; }
+.window__heart svg { display: block; width: 100%; }
+
+/* ---------- Decorations around the house ---------- */
+.decor { position: absolute; z-index: 4; pointer-events: none; }
+.decor svg { display: block; width: 100%; height: auto; }
+.decor--lantern { width: clamp(58px, 16vw, 120px); left: -3%; bottom: 2px; filter: drop-shadow(0 0 16px rgba(255, 200, 90, .65)); animation: lantern-glow 3.2s ease-in-out infinite; }
+.decor--gifts { width: clamp(54px, 14vw, 116px); left: 9%; bottom: 0; }
+@media (max-width: 379px) { .decor--gifts { display: none; } }
+.decor--snowman { width: clamp(66px, 19vw, 150px); right: -4%; bottom: 0; filter: drop-shadow(0 6px 8px rgba(20, 30, 60, .3)); }
+.decor--sign { display: none; }
+
+@media (min-width: 1080px) {
+  .decor--lantern { left: -128px; width: 132px; }
+  .decor--snowman { right: -150px; width: 170px; }
+  .decor--gifts { left: auto; right: 6px; width: 112px; }
+  .decor--sign {
+    display: block; left: -176px; top: 42%;
+    width: 170px;
+  }
+  .decor__chain {
+    display: block; width: 100%; height: 26px; margin-bottom: -2px;
+    background: linear-gradient(90deg, transparent 18%, #3b2a22 18% 20%, transparent 20% 80%, #3b2a22 80% 82%, transparent 82%);
+    border-top: 6px solid #3b2a22; border-radius: 3px;
+  }
+  .decor__plaque {
+    display: block; padding: 14px 12px;
+    text-align: center; font-size: 1.05rem; line-height: 1.25;
+    color: var(--icing);
+    background: var(--paper-noise), radial-gradient(circle at 30% 30%, #c3443f, var(--cranberry) 60%, var(--cranberry-deep));
+    border: 3px solid var(--icing); border-radius: 22px;
+    box-shadow: 0 0 0 3px var(--ginger-dark), 0 8px 16px rgba(0, 0, 0, .35);
+    transform-origin: 50% -26px;
+    animation: sway 6s ease-in-out infinite;
+  }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  position: relative; z-index: 2;
+  text-align: center;
+  padding: 0 16px max(28px, env(safe-area-inset-bottom));
+  font-size: .85rem;
+  color: var(--ink-soft);
+}
+.footer p { margin: 0 0 6px; }
+.footer > * {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  background: rgba(255, 250, 242, .78);
+}
+.footer > p + * { display: block; width: fit-content; margin: 0 auto; }
+.link-button {
+  background: none; border: 0; padding: 6px 8px; cursor: pointer;
+  color: var(--cranberry); text-decoration: underline; text-underline-offset: 3px;
+  font-size: .85rem;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 20;
+  width: max-content; max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  font-size: .92rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper-noise), var(--cream);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(10, 14, 34, .4);
+  transform: translate(-50%, 140%);
+  opacity: 0;
+  transition: transform .45s var(--ease-bounce), opacity .3s;
+  pointer-events: none;
+}
+.toast.is-visible { transform: translate(-50%, 0); opacity: 1; }
+.toast:empty { display: none; }
+
+/* ==================================================================
+   Gift card (modal)
+   ================================================================== */
+.gift {
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  margin: 0; padding: 72px 14px 24px;
+  border: 0;
+  background: transparent;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.gift[open] { display: grid; }
+.gift::backdrop {
+  background: radial-gradient(ellipse at 50% 40%, rgba(60, 40, 30, .45), rgba(14, 18, 40, .78));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.gift[open]::backdrop { animation: fade-in .35s ease-out; }
+.gift.is-closing::backdrop { animation: fade-out .32s ease-in forwards; }
+
+.gift__confetti {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 3;
+}
+
+.gift__card {
+  position: relative; z-index: 1;
+  margin: auto;
+  width: min(100%, 460px);
+  padding: 26px clamp(18px, 5vw, 34px) 22px;
+  text-align: center;
+  color: var(--ink);
+  background:
+    var(--paper-noise),
+    radial-gradient(ellipse at 50% 0%, #fffdf7, transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(214, 180, 130, .45), transparent 50%),
+    var(--cream);
+  border-radius: 30px;
+  border: 3px solid var(--icing);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 9px rgba(255, 250, 242, .9),
+    0 0 0 11px rgba(201, 154, 62, .6),
+    0 24px 50px rgba(0, 0, 0, .45);
+  animation: card-in .62s var(--ease-bounce) both;
+  outline: none;
+}
+.gift.is-closing .gift__card { animation: card-out .32s ease-in forwards; }
+.gift__card.is-turning { animation: card-turn-out .22s ease-in forwards; }
+
+/* painted trimmings: snow along the top, a bow, ribbon garlands down both sides */
+.gift__snow, .gift__bow, .gift__ribbon { position: absolute; pointer-events: none; user-select: none; }
+.gift__snow {
+  z-index: 2;
+  left: -3%; width: 106%;
+  top: clamp(-30px, -5vw, -20px);
+  height: clamp(52px, 14vw, 74px);
+  object-fit: fill;
+  filter: drop-shadow(0 3px 3px rgba(60, 80, 120, .18));
+}
+.gift__bow {
+  z-index: 3;
+  left: 50%; top: 0;
+  width: clamp(150px, 42vw, 200px);
+  transform: translate(-50%, -60%);
+  filter: drop-shadow(0 5px 5px rgba(80, 10, 10, .28));
+}
+.gift__ribbon {
+  z-index: 2;
+  top: clamp(14px, 4vw, 26px);
+  width: clamp(54px, 15vw, 92px);
+  filter: drop-shadow(0 4px 5px rgba(60, 20, 10, .22));
+}
+.gift__ribbon--left { left: clamp(-46px, -4vw, -12px); }
+.gift__ribbon--right { right: clamp(-46px, -4vw, -12px); }
+
+.gift__x {
+  position: absolute; right: -10px; top: -12px; z-index: 4;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  padding: 0;
+  color: #fff6e6;
+  background: radial-gradient(circle at 35% 30%, #d44c4f, var(--cranberry) 60%, var(--cranberry-deep));
+  border: 3px solid var(--icing);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+  cursor: pointer;
+  transition: transform .2s var(--ease-bounce);
+}
+.gift__x svg { width: 20px; height: 20px; }
+.gift__x:hover { transform: rotate(90deg) scale(1.05); }
+
+.gift__day { margin: 18px 0 6px; }
+.gift__day span {
+  display: inline-block;
+  padding: 4px 18px;
+  font-size: .95rem;
+  color: var(--ink);
+  background: var(--icing);
+  border: 2px solid var(--gold-light);
+  border-radius: 999px;
+}
+.gift__day span::before, .gift__day span::after { content: "★"; color: var(--gold); margin: 0 .45em; font-size: .75em; vertical-align: .1em; }
+
+/* illustrated scene */
+.gift__scene {
+  position: relative;
+  height: clamp(132px, 38vw, 170px);
+  margin: 4px -6px 8px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 60% 26% at 50% 100%, #fffdf8 70%, transparent 72%),
+    radial-gradient(ellipse at 50% 55%, rgba(255, 220, 150, .55), transparent 65%);
+}
+.gift__scene > span { position: absolute; }
+.gift__scene svg, .gift__scene .sticker { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgba(60, 25, 10, .25)); }
+.gift__medallion {
+  left: 50%; bottom: 8px;
+  width: clamp(96px, 30vw, 124px); aspect-ratio: 1;
+  transform: translateX(-50%);
+  display: grid; place-items: center;
+  padding: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffdf6, var(--cream-deep));
+  border: 3px solid var(--icing);
+  box-shadow: 0 0 0 3px var(--gold-light), 0 6px 14px rgba(110, 60, 20, .3);
+  animation: pop .7s .15s var(--ease-bounce) both;
+}
+.gift__cane { left: 2%; bottom: 6px; width: clamp(62px, 18vw, 80px); transform: rotate(-8deg); animation: pop .6s .25s var(--ease-bounce) both; }
+.gift__cookie { right: 3%; bottom: 4px; width: clamp(56px, 16vw, 74px); transform: rotate(10deg); animation: pop .6s .3s var(--ease-bounce) both; }
+.gift__star-cookie { left: 21%; bottom: 2px; width: clamp(34px, 10vw, 44px); transform: rotate(-10deg); animation: pop .6s .35s var(--ease-bounce) both; }
+.gift__ornament { top: 2px; width: 30px; animation: swing 3.4s ease-in-out infinite; transform-origin: 50% 0; }
+.gift__ornament--a { left: 14%; }
+.gift__ornament--b { right: 30%; width: 26px; animation-delay: -1.2s; top: 0; }
+.gift__heart { width: 24px; animation: float-heart 3.6s ease-in-out infinite; }
+.gift__heart--1 { left: 31%; top: 18%; }
+.gift__heart--2 { right: 28%; top: 10%; width: 18px; animation-delay: -1.2s; }
+.gift__heart--3 { right: 15%; top: 42%; width: 16px; animation-delay: -2.4s; }
+
+.gift__title {
+  margin: 4px 0 10px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 5.4vw, 1.7rem);
+  line-height: 1.2;
+  color: var(--cranberry);
+}
+.gift__message { font-size: clamp(.98rem, 3.6vw, 1.06rem); color: var(--ink); }
+.gift__message p { margin: 0 0 .8em; }
+.gift__signoff { margin: 6px 0 0; color: var(--forest-deep); font-size: .98rem; }
+.gift__signoff::before { content: "♥ "; color: var(--cranberry-bright); }
+
+.gift__nav {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 18px;
+}
+.gift__nav > :first-child { margin-right: auto; }
+.gift__nav > :last-child { margin-left: auto; }
+.gift__nav .btn[hidden] { display: inline-flex !important; visibility: hidden; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 8px 22px;
+  font-size: 1rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .2s var(--ease-bounce), box-shadow .2s, background-color .2s;
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn:active { transform: scale(.96); }
+.btn--red {
+  color: #fff6e6;
+  background: radial-gradient(ellipse at 50% 20%, #d44c4f, var(--cranberry) 70%);
+  border-color: var(--icing);
+  box-shadow: 0 0 0 2px var(--gold), 0 6px 14px rgba(116, 25, 31, .35);
+}
+.btn--red:hover { transform: translateY(-1px); box-shadow: 0 0 0 2px var(--gold-light), 0 8px 18px rgba(116, 25, 31, .45); }
+.btn--ghost {
+  padding: 8px 12px;
+  color: var(--forest-deep);
+  background: transparent;
+  border-color: rgba(63, 107, 58, .35);
+  font-size: .9rem;
+}
+.btn--ghost:hover { background: rgba(63, 107, 58, .1); }
+.btn--gold {
+  color: var(--ink);
+  background: linear-gradient(180deg, #f6dc8f, var(--gold-light) 50%, var(--gold));
+  border-color: var(--icing);
+  box-shadow: 0 0 0 2px var(--gold-deep), 0 6px 14px rgba(138, 100, 36, .35);
+}
+.btn--gold:disabled { cursor: default; opacity: .85; }
+
+/* ---------- Birthday variant ---------- */
+.gift__banner {
+  position: relative;
+  width: fit-content;
+  margin: 2px auto 8px;
+  padding: 6px 30px;
+  font-size: 1.05rem; letter-spacing: .04em;
+  color: #fff6e6;
+  background: var(--cranberry);
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  animation: pop .6s .2s var(--ease-bounce) both;
+}
+.gift--birthday .gift__card {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 9px rgba(255, 250, 242, .9),
+    0 0 0 11px rgba(201, 154, 62, .7),
+    0 0 60px 14px rgba(255, 210, 120, .45),
+    0 24px 50px rgba(0, 0, 0, .45);
+}
+.gift--birthday .gift__scene { height: clamp(150px, 44vw, 200px); }
+.gift--birthday .gift__medallion { width: clamp(120px, 38vw, 160px); }
+.gift--birthday .gift__title { font-size: clamp(1.5rem, 6vw, 1.95rem); }
+.gift__medallion > .sticker { position: absolute; inset: 13%; width: 74%; height: 74%; object-fit: contain; }
+.gift__medallion > .cake-stack { position: absolute; top: 9%; bottom: 11%; left: 50%; translate: -50% 0; }
+.gift__wish { margin: 14px 0 0; }
+.gift__wish-note { margin: 10px 0 0; color: var(--cranberry); animation: pop .5s var(--ease-bounce) both; }
+
+body.is-birthday .hero__title { text-shadow: 0 0 24px rgba(255, 210, 120, .6), 0 2px 12px rgba(10, 16, 40, .6); }
+
+/* ---------- Larger screens ---------- */
+@media (min-width: 640px) {
+  .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stage { padding: 26px 24px 56px; }
+  .gift { padding: 92px 24px 32px; }
+}
+@media (min-width: 1000px) {
+  .house { width: min(100%, 1040px); }
+  .doors { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .door--final { width: clamp(150px, 22%, 210px); }
+  .window { width: clamp(70px, 10%, 104px); }
+  .stage { padding-top: 34px; }
+}
+
+/* ---------- Motion ---------- */
+@keyframes twinkle { 0%, 100% { opacity: .9; } 50% { opacity: .25; } }
+@keyframes bulb { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
+@keyframes window-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+@keyframes today-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 215, 120, 0)); }
+  50% { filter: drop-shadow(0 0 12px rgba(255, 215, 120, .95)); }
+}
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.14); } 30% { transform: scale(1); } 45% { transform: scale(1.08); } }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-4deg); } 40% { transform: rotate(3.5deg); }
+  60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1.5deg); }
+}
+@keyframes lantern-glow {
+  0%, 100% { filter: drop-shadow(0 0 14px rgba(255, 200, 90, .55)); }
+  50% { filter: drop-shadow(0 0 22px rgba(255, 200, 90, .8)); }
+}
+@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1); opacity: 1; } 30% { transform: scale(.9, 1.08); } 60% { transform: scale(1.06, .94); opacity: .88; } }
+@keyframes smoke {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(.6); }
+  25% { opacity: .9; }
+  100% { opacity: 0; transform: translate(-30%, -260%) scale(2.2); }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes card-in {
+  0% { opacity: 0; transform: translateY(40px) scale(.7) rotate(-4deg); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes card-out { to { opacity: 0; transform: translateY(24px) scale(.82) rotate(3deg); } }
+@keyframes card-turn-out { to { opacity: 0; transform: scale(.94) rotateY(12deg); } }
+@keyframes pop { from { opacity: 0; transform: translateX(var(--tx, 0)) scale(.4); } }
+.gift__medallion { --tx: -50%; }
+@keyframes swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes float-heart { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .door.is-today { filter: drop-shadow(0 0 8px rgba(255, 215, 120, .9)); }
+}
+.footer .link-button { background: rgba(255, 250, 242, .78); border-radius: 999px; padding: 4px 12px; }
+
+
+/* ==================================================================
+   v2.0 — painted gingerbread house
+   The house is one painting (assets/scene/house.webp). Each door is a
+   button placed exactly over its painted door; its swinging panel shows
+   the same patch of the painting, with the warm glow behind it.
+   ================================================================== */
+.house--painted { width: min(100%, 600px); filter: drop-shadow(0 18px 30px rgba(10, 14, 34, .5)); }
+.house__art { position: relative; aspect-ratio: 1024 / 1536; max-width: 100%; }
+.house__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.house--painted .doors { position: absolute; inset: 0; display: block; margin: 0; padding: 0; gap: 0; }
+.house--painted .door-slot { position: absolute; }
+.house--painted .door,
+.house--painted .door--final { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 26% 26% 8% 8% / 20% 20% 6% 6%; }
+.house--painted .door--final { border-radius: 46% 46% 6% 6% / 26% 26% 4% 4%; }
+.house--painted .door__frame,
+.house--painted .door--final .door__frame { background: none; box-shadow: none; }
+.house--painted .door__inside { inset: 6% 3% 3%; }
+.house--painted .door__leaf { padding: 0; background-repeat: no-repeat; box-shadow: none; }
+.house--painted .door__leaf::before,
+.house--painted .door__leaf::after { content: none; }
+.house--painted .door.is-open .door__leaf { box-shadow: 8px 0 14px rgba(0, 0, 0, .35); }
+.house--painted .door.is-locked .door__leaf { filter: none; }
+.house--painted .door__tag { bottom: 2%; }
+.house--painted .door__lock { right: -1%; bottom: -1%; width: clamp(20px, 5.4vw, 32px); }
+.house--painted .house__progress { margin-top: 10px; }
+.house--painted .decor--snowman { display: none; }
+@media (min-width: 1080px) {
+  .house--painted .decor--snowman { display: block; right: -190px; bottom: 40px; }
+  .house--painted .decor--sign { top: 38%; }
+}

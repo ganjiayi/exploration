@@ -6,6 +6,8 @@ It is plain HTML, CSS and JavaScript, with no build step and no dependencies apa
 
 To rebuild the whole project from scratch, including all the text and how the artwork was made, see [RECREATE.md](RECREATE.md).
 
+**Versions:** this folder is **v1.0**. A v2.0 with a fully painted gingerbread house lives in [`../birthday-advent-v2/`](../birthday-advent-v2/VERSION.md).
+
 ## Run it
 
 **Quickest:** double-click `index.html` to open it in a browser.

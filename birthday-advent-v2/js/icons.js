@@ -1,0 +1,69 @@
+/* ------------------------------------------------------------------
+ * Birthday Advent — illustrations
+ *
+ * Door icons and gift-card decorations are watercolour cutouts in
+ * assets/stickers/ (transparent .webp). To use one on a door, put its
+ * file name (without .webp) in the `icon` field in messages.js.
+ *
+ * v2: the gingerbread house itself is the painting assets/scene/house.webp;
+ * the snowman beside it (desktop) is assets/scene/snowman.webp. The small button icons are
+ * inline SVGs that use the watercolour filter (#wc) and gold gradient
+ * defined in index.html.
+ * ------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  const STICKER_DIR = "assets/stickers/";
+
+  /** Every cutout in assets/stickers/, usable as a door icon. */
+  const STICKERS = [
+    "tree", "snowman", "lantern", "holly", "gift", "star", "candle", "snowflake", "snowflakeB", "snowflakeC",
+    "stockings", "wreath", "cocoa", "gingerbread", "candyCanes", "bell", "cake",
+    "heart", "berries", "ornamentRed", "ornamentBlue", "ornamentGold",
+    "ornamentPurple", "ornamentTeal", "ornamentPink",
+  ];
+
+  const sticker = (name, cls = "") =>
+    `<img class="sticker ${cls}" src="${STICKER_DIR}${name}.webp" alt="" draggable="false" decoding="async">`;
+
+  const ICONS = Object.fromEntries(STICKERS.map((name) => [name, sticker(name)]));
+
+  /* The cake has a second picture with the candles blown out, plus smoke
+     wisps above each candle (positions match the painted candles). */
+  ICONS.cake = `<span class="cake-stack">
+      ${sticker("cake", "cake-lit")}${sticker("cakeOut", "cake-out")}
+      <span class="smoke" style="--x:33%"></span><span class="smoke" style="--x:45%"></span>
+      <span class="smoke" style="--x:56%"></span><span class="smoke" style="--x:67%"></span>
+    </span>`;
+
+
+  const heartPath =
+    "M32 54C11 41 6 27 14 18.5c6-6.2 14.5-4.5 18 3.5 3.5-8 12-9.7 18-3.5C58 27 53 41 32 54z";
+
+  const DECOR = {
+    /* cutouts used around the gift card */
+    heart: sticker("heart"),
+    candyCane: sticker("candyCanes"),
+    gingerbread: sticker("gingerbread"),
+    cookieStar: sticker("star"),
+    ornamentA: sticker("ornamentRed"),
+    ornamentB: sticker("ornamentGold"),
+    berries: sticker("berries"),
+
+    /* small SVG details */
+    heartPlain: `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="${heartPath}" fill="currentColor"/></svg>`,
+    lock: sticker("lock"),
+    close: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+    arrowLeft: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    arrowRight: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  };
+
+  /* Larger pieces placed around the gingerbread house */
+  const SCENE = {
+    snowman: `<img class="sticker" src="assets/scene/snowman.webp" alt="" draggable="false" decoding="async">`,
+  };
+
+  window.ADVENT_ICONS = ICONS;
+  window.ADVENT_DECOR = DECOR;
+  window.ADVENT_SCENE = SCENE;
+})();

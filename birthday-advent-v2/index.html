@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2a50">
+  <title>Advent of Love v2</title>
+  <meta name="description" content="A gingerbread Christmas village with 13 little doors counting down to a birthday.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 54C11 41 6 27 14 18.5c6-6.2 14.5-4.5 18 3.5 3.5-8 12-9.7 18-3.5C58 27 53 41 32 54z' fill='%239e2a2f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Delius&family=Mountains+of+Christmas:wght@700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Shared SVG definitions: watercolour filter and gradients used by every illustration -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f6dc8f"/><stop offset=".5" stop-color="#d9a945"/><stop offset="1" stop-color="#a97a2a"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="village" aria-hidden="true"><img class="village__art" src="assets/scene/background.webp" alt="" draggable="false"></div>
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+  <a class="skip-link" href="#doors">Skip to the advent doors</a>
+
+  <header class="hero">
+    <p class="hero__eyebrow" id="eyebrow"></p>
+    <h1 class="hero__title" id="page-title"></h1>
+    <p class="hero__lede" id="lede"></p>
+    <div class="countdown" id="countdown" aria-live="off"></div>
+  </header>
+
+  <main class="stage">
+    <section class="house house--painted" aria-labelledby="house-title">
+      <h2 class="visually-hidden" id="house-title"></h2>
+      <!-- The painted gingerbread house. Each painted door is overlaid with a
+           real button whose panel is cut from the same painting (see app.js). -->
+      <div class="house__art">
+        <img class="house__img" src="assets/scene/house.webp" alt="" aria-hidden="true" draggable="false">
+        <ol class="doors" id="doors" aria-label="Advent doors"></ol>
+      </div>
+      <p class="house__progress" id="progress"></p>
+
+      <div class="decor decor--sign" aria-hidden="true">
+        <span class="decor__chain"></span>
+        <span class="decor__plaque" id="hanging-sign"></span>
+      </div>
+      <div class="decor decor--snowman" id="decor-snowman" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Made with love, gingerbread and far too much icing.</p>
+    <button type="button" class="link-button" id="reset">Close all the doors again</button>
+  </footer>
+
+  <!-- The gift card. Content is filled in by js/app.js from js/messages.js -->
+  <dialog class="gift" id="gift" aria-labelledby="gift-title" aria-describedby="gift-message">
+    <canvas class="gift__confetti" id="confetti" aria-hidden="true"></canvas>
+    <article class="gift__card" id="gift-card" tabindex="-1">
+      <img class="gift__snow" src="assets/modal/snow.webp" alt="" aria-hidden="true" draggable="false">
+      <img class="gift__bow" src="assets/modal/bow.webp" alt="" aria-hidden="true" draggable="false">
+      <img class="gift__ribbon gift__ribbon--left" src="assets/modal/ribbonLeft.webp" alt="" aria-hidden="true" draggable="false">
+      <img class="gift__ribbon gift__ribbon--right" src="assets/modal/ribbonRight.webp" alt="" aria-hidden="true" draggable="false">
+      <button type="button" class="gift__x" data-close aria-label="Close message"></button>
+
+      <p class="gift__day"><span id="gift-day"></span></p>
+
+      <div class="gift__scene" aria-hidden="true">
+        <span class="gift__ornament gift__ornament--a"></span>
+        <span class="gift__ornament gift__ornament--b"></span>
+        <span class="gift__cane"></span>
+        <span class="gift__medallion" id="gift-icon"></span>
+        <span class="gift__cookie"></span>
+        <span class="gift__star-cookie"></span>
+        <span class="gift__heart gift__heart--1"></span>
+        <span class="gift__heart gift__heart--2"></span>
+        <span class="gift__heart gift__heart--3"></span>
+      </div>
+
+      <p class="gift__banner" id="gift-banner" hidden>It’s your birthday!</p>
+      <h2 class="gift__title" id="gift-title"></h2>
+      <div class="gift__message" id="gift-message"></div>
+      <p class="gift__signoff" id="gift-signoff"></p>
+
+      <div class="gift__wish" id="gift-wish" hidden>
+        <button type="button" class="btn btn--gold" id="wish-button">Blow out the candles</button>
+        <p class="gift__wish-note" id="wish-note" hidden aria-live="polite">Let's make it come true. Happy birthday. ♥</p>
+      </div>
+
+
+      <nav class="gift__nav" aria-label="Other days">
+        <button type="button" class="btn btn--ghost" id="prev-day"></button>
+        <button type="button" class="btn btn--red" data-close>Close</button>
+        <button type="button" class="btn btn--ghost" id="next-day"></button>
+      </nav>
+    </article>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/messages.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
