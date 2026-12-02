@@ -127,6 +127,24 @@
   /* ---------- Doors ---------- */
   const COLOR_CYCLE = ["cream", "red", "cream", "green"];
 
+  /* Painted snow piles on a scattering of doors, each a little different:
+     w = width (% of door), x = sideways shift (%), r = tilt, flip = mirror. */
+  const SNOW_PILES = {
+    1: { w: 92, x: -3, r: -3 },
+    3: { w: 78, x: 8, r: 4, flip: true },
+    6: { w: 100, x: 0, r: -1 },
+    8: { w: 84, x: -6, r: 2, flip: true },
+    11: { w: 96, x: 4, r: -4 },
+    12: { w: 72, x: -10, r: 3 },
+    13: { w: 104, x: 0, r: 0 },
+  };
+  function snowPile(day) {
+    const p = SNOW_PILES[day];
+    if (!p) return "";
+    const style = `--snow-w:${p.w}%;--snow-x:${p.x}%;--snow-r:${p.r}deg;--snow-flip:${p.flip ? -1 : 1}`;
+    return `<img class="door__snow" src="assets/modal/snow.webp" alt="" draggable="false" style="${style}">`;
+  }
+
   function buildDoors() {
     doorsEl.replaceChildren();
     MESSAGES.forEach((msg, i) => {
@@ -151,7 +169,7 @@
             <span class="door__knob"></span>
           </span>
         </span>
-        <span class="door__snow">${DECOR.snowcap}</span>
+        ${snowPile(msg.day)}
         <span class="door__lock">${DECOR.lock}</span>
         <span class="door__tag">Open me</span>`;
       btn.addEventListener("click", () => onDoorClick(msg.day, btn));
