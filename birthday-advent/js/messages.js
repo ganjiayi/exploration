@@ -3,9 +3,12 @@
  *
  * One entry per door, in order. Fields:
  *   day      Door number (1–13). Door 13 is the birthday celebration.
- *   icon     Illustration key from js/icons.js:
- *            snowman, holly, gift, star, lantern, mittens, stockings,
- *            wreath, cocoa, gingerbread, candyCanes, bell, cake
+ *   icon     A picture from assets/stickers/ (file name without .webp):
+ *            tree, holly, gift, star, candle, snowflake, snowflakeB,
+ *            snowflakeC, stockings, wreath, cocoa, gingerbread,
+ *            candyCanes, bell, cake, heart, berries, ornamentRed,
+ *            ornamentBlue, ornamentGold, ornamentPurple, ornamentTeal,
+ *            ornamentPink
  *   color    Door colour: "cream", "red" or "green"
  *   title    Heading inside the gift card
  *   message  Array of paragraphs. A single "\n" inside a paragraph
@@ -20,7 +23,7 @@
 window.ADVENT_MESSAGES = [
   {
     day: 1,
-    icon: "snowman",
+    icon: "tree",
     color: "cream",
     title: "The First Little Door",
     message: [
@@ -65,18 +68,18 @@ window.ADVENT_MESSAGES = [
   },
   {
     day: 5,
-    icon: "lantern",
+    icon: "candle",
     color: "cream",
     title: "A Light in the Window",
     message: [
-      "In old villages, people kept a lantern in the window so anyone out in the cold knew they were welcome.",
+      "In old villages, people kept a candle burning in the window so anyone out in the cold knew they were welcome.",
       "That’s my promise to you. Wherever you’ve been and however long the day was, there will always be a light on for you with me.",
     ],
     song: { title: "Winter Wonderland", artist: "Ella Fitzgerald" },
   },
   {
     day: 6,
-    icon: "mittens",
+    icon: "snowflake",
     color: "green",
     title: "Some Things Come in Pairs",
     message: [

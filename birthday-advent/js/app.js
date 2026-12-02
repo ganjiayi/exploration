@@ -104,9 +104,9 @@
     document.querySelector(".gift__cane").innerHTML = DECOR.candyCane;
     document.querySelector(".gift__cookie").innerHTML = DECOR.gingerbread;
     document.querySelector(".gift__star-cookie").innerHTML = DECOR.cookieStar;
-    document.querySelector(".gift__ornament--a").innerHTML = DECOR.ornament("#3f6b3a");
-    document.querySelector(".gift__ornament--b").innerHTML = DECOR.ornament("#b8312f");
-    document.querySelectorAll(".gift__heart").forEach((el, i) => (el.innerHTML = DECOR.heart(["#c3343a", "#e2777a", "#9e2a2f"][i])));
+    document.querySelector(".gift__ornament--a").innerHTML = DECOR.ornamentA;
+    document.querySelector(".gift__ornament--b").innerHTML = DECOR.ornamentB;
+    document.querySelectorAll(".gift__heart").forEach((el) => (el.innerHTML = DECOR.heart));
     $("song-icon").innerHTML = DECOR.note;
     $("decor-lantern").innerHTML = SCENE.lantern;
     $("decor-gifts").innerHTML = SCENE.gifts;
@@ -147,7 +147,7 @@
           <span class="door__inside">${DECOR.heartPlain}</span>
           <span class="door__leaf">
             <span class="door__num">${msg.day}</span>
-            <span class="door__icon">${ICONS[msg.icon] || DECOR.heart()}</span>
+            <span class="door__icon">${ICONS[msg.icon] || DECOR.heart}</span>
             ${isFinal ? `<span class="door__label">Birthday</span>` : ""}
             <span class="door__hinge door__hinge--top"></span>
             <span class="door__hinge door__hinge--bottom"></span>
@@ -225,7 +225,7 @@
 
     dialog.classList.toggle("gift--birthday", isFinal);
     $("gift-day").textContent = `Day ${day} · ${fmtShort.format(unlockDate(day))}`;
-    $("gift-icon").innerHTML = ICONS[msg.icon] || DECOR.heart();
+    $("gift-icon").innerHTML = ICONS[msg.icon] || DECOR.heart;
     $("gift-icon").classList.remove("is-blown");
     $("gift-banner").hidden = !isFinal;
     $("gift-title").textContent = fill(msg.title);
