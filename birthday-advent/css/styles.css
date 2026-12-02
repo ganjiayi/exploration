@@ -687,24 +687,6 @@ button { font: inherit; color: inherit; }
 .gift__signoff { margin: 6px 0 0; color: var(--forest-deep); font-size: .98rem; }
 .gift__signoff::before { content: "♥ "; color: var(--cranberry-bright); }
 
-.gift__song {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
-  margin: 16px 0 0; padding: 10px 14px;
-  text-align: left;
-  background: rgba(255, 250, 242, .8);
-  border: 1.5px dashed var(--gold);
-  border-radius: 16px;
-}
-.gift__song-icon {
-  flex: none; width: 36px; height: 36px; display: grid; place-items: center;
-  border-radius: 50%; color: #fff6e6; background: var(--cranberry);
-}
-.gift__song-icon svg { width: 18px; height: 18px; }
-.gift__song-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.gift__song-label { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
-.gift__song-title { font-size: .95rem; color: var(--ink); }
-.gift__song audio { width: 100%; height: 40px; }
-
 .gift__nav {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   margin-top: 18px;

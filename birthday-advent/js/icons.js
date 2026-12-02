@@ -74,7 +74,6 @@
     close: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
     arrowLeft: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     arrowRight: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    note: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="16.5" cy="16" r="2.6" fill="currentColor"/></svg>`,
     snowcap: `<svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 12C4 4 14 1 26 3c8-3 20-4 30-1 10-2 26-1 34 3 7 2 9 6 8 9-2 3-6 2-8 1 0 4-4 6-7 3-3 2-7 1-8-2-4 1-6 0-8-2-5 2-10 2-14 0-2 5-7 6-9 1-5 2-11 2-14-1-3 3-8 2-9-1-4 2-9 2-11-2-4 1-7 0-9-2C3 15 2 14 2 12z" fill="#fffdf8"/><path d="M8 7c10-3 24-3 34-1" stroke="#dfe7f2" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`,
   };
 

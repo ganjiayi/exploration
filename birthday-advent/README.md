@@ -8,7 +8,7 @@ It is plain HTML, CSS and JavaScript, with no build step and no dependencies apa
 
 **Quickest:** double-click `index.html` to open it in a browser.
 
-**With a local server** (recommended if you add audio files):
+**With a local server:**
 
 ```bash
 cd birthday-advent
@@ -52,12 +52,10 @@ Each door is one object:
     "A poem or list:\nline two\nline three",   // \n = line break
   ],
   signoff: "Yours, {from}",                     // optional
-  song: { title: "White Christmas", artist: "Bing Crosby", src: "audio/day3.mp3" }, // optional
 }
 ```
 
 - **Icons:** any picture in `assets/stickers/`, named without `.webp`: `tree`, `holly`, `gift`, `star`, `candle`, `snowflake`, `snowflakeB`, `snowflakeC`, `stockings`, `wreath`, `cocoa`, `gingerbread`, `candyCanes`, `bell`, `cake`, `heart`, `berries`, `ornamentRed`, `ornamentBlue`, `ornamentGold`, `ornamentPurple`, `ornamentTeal`, `ornamentPink`. An unknown icon falls back to the heart, and a warning appears in the console.
-- **Songs:** with no `src`, the song is shown as "Today's song". Add `src` pointing to an audio file (for example, put `day3.mp3` in a new `audio/` folder) and a player appears in the card. Use recordings you have the right to share. A voice memo of you works well.
 - Keep exactly one entry per day from 1 to 13. The app warns in the browser console if one is missing or duplicated.
 
 ### Look and feel

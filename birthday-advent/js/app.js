@@ -107,7 +107,6 @@
     document.querySelector(".gift__ornament--a").innerHTML = DECOR.ornamentA;
     document.querySelector(".gift__ornament--b").innerHTML = DECOR.ornamentB;
     document.querySelectorAll(".gift__heart").forEach((el) => (el.innerHTML = DECOR.heart));
-    $("song-icon").innerHTML = DECOR.note;
     $("decor-lantern").innerHTML = SCENE.lantern;
     $("decor-gifts").innerHTML = SCENE.gifts;
     $("decor-snowman").innerHTML = SCENE.snowman;
@@ -238,17 +237,6 @@
     $("wish-button").textContent = "Blow out the candles";
     $("wish-note").hidden = true;
 
-    // song
-    const song = msg.song;
-    const audio = $("song-audio");
-    audio.pause();
-    $("gift-song").hidden = !song;
-    if (song) {
-      $("song-title").textContent = fill(song.artist ? `${song.title} — ${song.artist}` : song.title);
-      if (song.src) { audio.src = song.src; audio.hidden = false; }
-      else { audio.removeAttribute("src"); audio.hidden = true; }
-    }
-
     // previous / next
     const prev = day > 1 && isUnlocked(day - 1) ? day - 1 : null;
     const next = day < TOTAL && isUnlocked(day + 1) ? day + 1 : null;
@@ -293,7 +281,6 @@
   let closeTimer = null;
   function closeGift() {
     if (!dialog.open || dialog.classList.contains("is-closing")) return;
-    $("song-audio").pause();
     const finish = () => {
       clearTimeout(closeTimer);
       dialog.classList.remove("is-closing");
@@ -318,7 +305,6 @@
   $("prev-day").addEventListener("click", (e) => switchGift(Number(e.currentTarget.dataset.target)));
   $("next-day").addEventListener("click", (e) => switchGift(Number(e.currentTarget.dataset.target)));
   dialog.addEventListener("keydown", (e) => {
-    if (e.target.closest("audio")) return;
     if (e.key === "ArrowLeft" && !$("prev-day").hidden) switchGift(currentDay - 1);
     if (e.key === "ArrowRight" && !$("next-day").hidden) switchGift(currentDay + 1);
   });
