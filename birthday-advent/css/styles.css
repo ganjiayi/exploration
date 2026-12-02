@@ -476,16 +476,16 @@ button { font: inherit; color: inherit; }
 /* ---------- Decorations around the house ---------- */
 .decor { position: absolute; z-index: 4; pointer-events: none; }
 .decor svg { display: block; width: 100%; height: auto; }
-.decor--lantern { width: clamp(48px, 13vw, 92px); left: -2%; bottom: 6px; filter: drop-shadow(0 0 14px rgba(255, 200, 90, .7)); }
-.decor--lantern .flame { animation: flicker 1.4s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
-.decor--gifts { width: clamp(64px, 17vw, 120px); right: 13%; bottom: 0; }
-.decor--snowman { width: clamp(52px, 15vw, 120px); right: -3%; bottom: 4px; }
+.decor--lantern { width: clamp(58px, 16vw, 120px); left: -3%; bottom: 2px; filter: drop-shadow(0 0 16px rgba(255, 200, 90, .65)); animation: lantern-glow 3.2s ease-in-out infinite; }
+.decor--gifts { width: clamp(54px, 14vw, 116px); left: 9%; bottom: 0; }
+@media (max-width: 379px) { .decor--gifts { display: none; } }
+.decor--snowman { width: clamp(66px, 19vw, 150px); right: -4%; bottom: 0; filter: drop-shadow(0 6px 8px rgba(20, 30, 60, .3)); }
 .decor--sign { display: none; }
 
 @media (min-width: 1080px) {
-  .decor--lantern { left: -96px; width: 90px; }
-  .decor--snowman { right: -120px; width: 124px; }
-  .decor--gifts { right: -34px; width: 110px; }
+  .decor--lantern { left: -128px; width: 132px; }
+  .decor--snowman { right: -150px; width: 170px; }
+  .decor--gifts { left: auto; right: 6px; width: 112px; }
   .decor--sign {
     display: block; left: -176px; top: 42%;
     width: 170px;
@@ -802,6 +802,10 @@ body.is-birthday .hero__title { text-shadow: 0 0 24px rgba(255, 210, 120, .6), 0
   0%, 100% { transform: rotate(0); }
   20% { transform: rotate(-4deg); } 40% { transform: rotate(3.5deg); }
   60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1.5deg); }
+}
+@keyframes lantern-glow {
+  0%, 100% { filter: drop-shadow(0 0 14px rgba(255, 200, 90, .55)); }
+  50% { filter: drop-shadow(0 0 22px rgba(255, 200, 90, .8)); }
 }
 @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 @keyframes flicker { 0%, 100% { transform: scale(1, 1); opacity: 1; } 30% { transform: scale(.9, 1.08); } 60% { transform: scale(1.06, .94); opacity: .88; } }

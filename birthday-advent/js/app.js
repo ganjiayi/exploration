@@ -134,8 +134,6 @@
     3: { w: 78, x: 8, r: 4, flip: true },
     6: { w: 100, x: 0, r: -1 },
     8: { w: 84, x: -6, r: 2, flip: true },
-    11: { w: 96, x: 4, r: -4 },
-    12: { w: 72, x: -10, r: 3 },
     13: { w: 104, x: 0, r: 0 },
   };
   function snowPile(day) {
