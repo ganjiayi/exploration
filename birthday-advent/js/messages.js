@@ -26,7 +26,7 @@ window.ADVENT_MESSAGES = [
     message: [
       "Thirteen doors, thirteen small gifts!",
       "Every morning between now and your birthday there will be a love message waiting for you here.",
-      "Here’s day 1 Thank you for asking me to be girlfriend.",
+      "Here’s day 1: Thank you for asking me to be your girlfriend.",
     ],
   },
   {
@@ -35,7 +35,7 @@ window.ADVENT_MESSAGES = [
     color: "red",
     title: "Brighter Than Holly",
     message: [
-      "Your love is a beautiful as the colour of holly in a sea of snow and lush greenery in a Winter Wonderland.",
+      "Your love is as beautiful as the colour of holly in a sea of snow and lush greenery in a Winter Wonderland.",
     ],
   },
   {
@@ -44,7 +44,7 @@ window.ADVENT_MESSAGES = [
     color: "cream",
     title: "A Gift With No Wrapping",
     message: [
-      "Your love is a gift that keeps on giving everyday. Keeping me safe and warm.",
+      "Your love is a gift that keeps on giving every day. Keeping me safe and warm.",
     ],
   },
   {
@@ -89,7 +89,7 @@ window.ADVENT_MESSAGES = [
     color: "cream",
     title: "Round and Round",
     message: [
-      "A wreath has no beginning and no end.  Just like my love for you, my sweetheart and best friend.",
+      "A wreath has no beginning and no end. Just like my love for you, my sweetheart and best friend.",
     ],
   },
   {
@@ -135,7 +135,6 @@ window.ADVENT_MESSAGES = [
     color: "green",
     title: "Happy Birthday, {name}!",
     message: [
-      "Happy Birthday, my love!",
       "Thank you for another year of your kindness, humour and love. My world is warmer because you're in it.",
       "Make a wish and let’s work together to achieve it side by side.",
     ],
