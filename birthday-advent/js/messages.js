@@ -107,7 +107,7 @@ window.ADVENT_MESSAGES = [
     color: "cream",
     title: "Sweet on You",
     message: [
-      "Lille",
+      "You make every day a little sweeter, like fresh cookies from the oven. I can't wait for us to make them together.",
     ],
   },
   {
@@ -116,7 +116,7 @@ window.ADVENT_MESSAGES = [
     color: "red",
     title: "The Quiet Moments",
     message: [
-      "If I could keep just one moment from this year, it would be the every",
+      "If I could keep just one moment from this year, it would be every evening we share after a long day doing our own thing or together.",
     ],
   },
   {
@@ -125,8 +125,7 @@ window.ADVENT_MESSAGES = [
     color: "green",
     title: "Ring the Bells",
     message: [
-      "Tomorrow is your day.",
-      "Tonight, the whole village is practising: the bells are being polished, the candles counted, the snow arranged just so. Sleep well, birthday person. The best door is the last one.",
+      "Tomorrow the whole village celebrates you. Sleep well, my love. I can't wait to celebrate you.",
     ],
   },
   {
