@@ -134,8 +134,9 @@ window.ADVENT_MESSAGES = [
     color: "green",
     title: "Happy Birthday, {name}!",
     message: [
-      "Thank you for another year of your kindness, humour and love. My world is warmer because you're in it.",
-      "Make a wish and let’s work together to achieve it side by side.",
+      "I love you more than words can describe.",
+      "Thank you for another year of your kindness, humour and love. My world is better in every way because you're in it.",
+      "Make a wish and let's work together to achieve it side by side.",
     ],
     signoff: "Forever yours, Jiayi",
   },
