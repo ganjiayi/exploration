@@ -4,6 +4,8 @@ A gingerbread Christmas village with **13 little doors**, one for each day of th
 
 It is plain HTML, CSS and JavaScript, with no build step and no dependencies apart from two Google Fonts.
 
+To rebuild the whole project from scratch, including all the text and how the artwork was made, see [RECREATE.md](RECREATE.md).
+
 ## Run it
 
 **Quickest:** double-click `index.html` to open it in a browser.
