@@ -31,7 +31,8 @@ Edit only two files for everyday changes. Save, then refresh the browser.
 | `birthday` | `{ month: 12, day: 13, year: null }`. Door 13 opens on this date and door 1 opens 12 days earlier. With `year: null` it always counts down to the next upcoming birthday. Set a year to pin it. |
 | `celebrateForDays` | How long all doors stay open after the birthday before the calendar rolls over to next year |
 | `pageTitle`, `eyebrow`, `lede` | Header text |
-| `houseTitle`, `houseSubtitle`, `hangingSign` | Text on the gingerbread house |
+| `houseTitle` | Browser tab title and the house heading read out by screen readers. The words on the house sign are painted into `assets/scene/sign.webp`. |
+| `hangingSign` | Text on the small hanging sign beside the house (desktop) |
 | `defaultSignoff` | Sign-off used when a message has none |
 | `previewAllDoors` | `true` unlocks every door (useful while writing) |
 

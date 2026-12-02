@@ -95,7 +95,6 @@
     $("page-title").textContent = fill(CFG.pageTitle);
     $("lede").textContent = fill(CFG.lede);
     $("house-title").textContent = fill(CFG.houseTitle);
-    $("house-subtitle").textContent = fill(CFG.houseSubtitle);
     $("hanging-sign").textContent = fill(CFG.hangingSign);
     document.querySelector(".gift__x").innerHTML = DECOR.close;
     document.querySelector(".gift__cane").innerHTML = DECOR.candyCane;

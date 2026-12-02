@@ -23,7 +23,6 @@ window.ADVENT_CONFIG = {
   eyebrow: "A Christmas romance in thirteen doors",
   lede: "A little gingerbread village with one door to open every day until {name}’s birthday.",
   houseTitle: "Advent of Love",
-  houseSubtitle: "13 little doors",
   hangingSign: "13 Days of Love",
   defaultSignoff: "With all my love, {from}",
 

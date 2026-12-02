@@ -246,6 +246,7 @@
     [[L, peak], [peak, R]].forEach(([a, b]) => {
       for (let i = 0; i <= 14; i++) {
         const p = lerp(a, b, i / 14);
+        if (Math.abs(p.x - peak.x) < 120) continue; // hidden behind the sign
         garland += `<circle cx="${f(p.x)}" cy="${f(p.y + 26)}" r="${f(between(6, 9))}" fill="${pick(["#2f5230", "#3f6b3a", "#4d7d45"])}"/>`;
         if (i % 3 === 1) garland += `<circle cx="${f(p.x + 3)}" cy="${f(p.y + 30)}" r="3.4" fill="#c3272f"/>`;
       }
