@@ -20,7 +20,7 @@
   const TOTAL = MESSAGES.length;
   const DAY_MS = 864e5;
   const params = new URLSearchParams(window.location.search);
-  const PREVIEW = Boolean(CFG.previewAllDoors) || params.has("preview");
+  const PREVIEW = Boolean(CFG.previewAllDoors) || params.has("preview") || window.location.hash === "#preview";
 
   /* ---------- Dates ---------- */
   const loadedAt = Date.now();
@@ -395,8 +395,18 @@
   }
 
   /* ---------- Reset ---------- */
-  $("reset").addEventListener("click", () => {
-    if (!window.confirm("Close all the doors again? Your messages stay; the doors just get re-wrapped.")) return;
+  // Two taps instead of window.confirm(), which some embedded viewers block.
+  let resetArmed = null;
+  $("reset").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    if (!resetArmed) {
+      btn.dataset.label = btn.textContent;
+      btn.textContent = "Tap again to re-wrap every door";
+      resetArmed = setTimeout(() => { btn.textContent = btn.dataset.label; resetArmed = null; }, 4000);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = null;
+    btn.textContent = btn.dataset.label;
     opened = new Set();
     saveOpened();
     refreshDoors();

@@ -73,11 +73,11 @@ Add these to the URL:
 
 | URL | Effect |
 | --- | --- |
-| `index.html?preview` | Unlocks all 13 doors |
+| `index.html?preview` or `index.html#preview` | Unlocks all 13 doors |
 | `index.html?today=2026-12-13` | Pretends today is that date (try the birthday itself) |
 | `index.html?today=2026-12-05&preview` | Both at once |
 
-Opened doors are remembered in the browser's `localStorage`. To re-wrap them, use **"Close all the doors again"** in the footer.
+Opened doors are remembered in the browser's `localStorage`. To re-wrap them, use **"Close all the doors again"** in the footer (tap it twice to confirm).
 
 ## How it works
 
