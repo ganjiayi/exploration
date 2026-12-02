@@ -6,6 +6,7 @@ This folder is **v2.0**: the same calendar as v1.0 (`../birthday-advent/`), with
 |---|---|---|
 | Gingerbread house | Built in code: SVG roof, icing borders, fairy lights, painted sign, door grid | One watercolour painting, `assets/scene/house.webp` (1024×1536) |
 | Doors | Drawn panels with sticker icons and scattered snow piles | The painted doors themselves |
+| Sign | Painted "Advent of Love" sign on the gable | The same painted sign, hung over the painting's bow (`assets/scene/sign.webp`) |
 | Around the house | Lantern, gift pile, snowman, hanging sign | Snowman and hanging sign on desktop (lanterns and gifts are in the painting) |
 | Day 1 / Day 5 card picture | Tree / candle | Snowman / lantern (to match the painted doors) |
 | Everything else | — | Identical: messages, countdown, locks, gift card, birthday celebration |

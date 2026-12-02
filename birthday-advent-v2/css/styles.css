@@ -854,3 +854,13 @@ body.is-birthday .hero__title { text-shadow: 0 0 24px rgba(255, 210, 120, .6), 0
   .house--painted .decor--snowman { display: block; right: -190px; bottom: 40px; }
   .house--painted .decor--sign { top: 38%; }
 }
+
+/* the painted "Advent of Love" sign, hung over the bow at the top of the house */
+.house__topsign {
+  position: absolute; z-index: 2;
+  left: 50%; top: 1.2%;
+  width: 64%; height: auto;
+  transform: translateX(-50%);
+  pointer-events: none; user-select: none;
+  filter: drop-shadow(0 6px 8px rgba(60, 25, 10, .35));
+}
