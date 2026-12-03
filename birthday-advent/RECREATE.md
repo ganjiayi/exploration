@@ -123,7 +123,7 @@ Each entry has `day`, `icon`, `color`, `title` and `message` (an array of paragr
 | 1 | `tree` | cream | The First Little Door | Thirteen doors, thirteen small gifts! ¶ Every morning between now and your birthday there will be a love message waiting for you here. ¶ Here’s day 1: Thank you for asking me to be your girlfriend. |
 | 2 | `holly` | red | Brighter Than Holly | Your love is as beautiful as the colour of holly in a sea of snow and lush greenery in a Winter Wonderland. |
 | 3 | `gift` | cream | A Gift With No Wrapping | Your love is a gift that keeps on giving every day. Keeping me safe and warm. |
-| 4 | `star` | green | My North Star | When everything gets loud and busy, you're the steady light I find my way home. |
+| 4 | `star` | green | My North Star | When everything gets loud and busy, you're the steady light that guides me home. |
 | 5 | `candle` | cream | A Light in the Window | In old villages, people kept a candle burning in the window so anyone out in the cold knew they were welcome. Thank you for always keeping the candle burning in your day. I know there will always be a small corner in your day for me. |
 | 6 | `snowflake` | green | Some Things Come in Pairs | Mittens. Two halves of a heart make a whole. Thank you for being my other half. |
 | 7 | `stockings` | red | Hung by the Chimney With Care | I can’t wait for us to decorate a space that is just ours. |
@@ -162,7 +162,7 @@ window.ADVENT_MESSAGES = [
       "Your love is a gift that keeps on giving every day. Keeping me safe and warm.",
   ] },
   { day: 4, icon: "star", color: "green", title: "My North Star", message: [
-      "When everything gets loud and busy, you're the steady light I find my way home.",
+      "When everything gets loud and busy, you're the steady light that guides me home.",
   ] },
   { day: 5, icon: "candle", color: "cream", title: "A Light in the Window", message: [
       "In old villages, people kept a candle burning in the window so anyone out in the cold knew they were welcome. Thank you for always keeping the candle burning in your day. I know there will always be a small corner in your day for me.",

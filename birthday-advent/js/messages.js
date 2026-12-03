@@ -53,7 +53,7 @@ window.ADVENT_MESSAGES = [
     color: "green",
     title: "My North Star",
     message: [
-      "When everything gets loud and busy, you're the steady light I find my way home.",
+      "When everything gets loud and busy, you're the steady light that guides me home.",
     ],
   },
   {
