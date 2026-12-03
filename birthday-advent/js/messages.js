@@ -71,7 +71,7 @@ window.ADVENT_MESSAGES = [
     color: "green",
     title: "Some Things Come in Pairs",
     message: [
-      "Mittens. Two halves of a heart make a whole. Thank you for being my other half.",
+      "Two halves of a heart make a whole. Thank you for being my other half.",
     ],
   },
   {
@@ -80,7 +80,7 @@ window.ADVENT_MESSAGES = [
     color: "red",
     title: "Hung by the Chimney With Care",
     message: [
-      "I can’t wait for us to decorate a space that is just ours.",
+      "I can't wait for us to decorate a space that is just ours. Make it just how we like it. A cozy and comfy home.",
     ],
   },
   {
@@ -116,7 +116,7 @@ window.ADVENT_MESSAGES = [
     color: "red",
     title: "The Quiet Moments",
     message: [
-      "If I could keep just one moment from this year, it would be every evening we share after a long day doing our own thing or together.",
+      "If I could keep just one moment from this year, it would be every evening we share after a long day doing our own thing or playing a game together.",
     ],
   },
   {
@@ -125,7 +125,7 @@ window.ADVENT_MESSAGES = [
     color: "green",
     title: "Ring the Bells",
     message: [
-      "Tomorrow the whole village celebrates you. Sleep well, my love. I can't wait to celebrate you.",
+      "Tomorrow we will celebrate you. Sleep well, my love. You deserve all the showers of love because you are truly an amazing person.",
     ],
   },
   {

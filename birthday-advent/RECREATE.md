@@ -125,13 +125,13 @@ Each entry has `day`, `icon`, `color`, `title` and `message` (an array of paragr
 | 3 | `gift` | cream | A Gift With No Wrapping | Your love is a gift that keeps on giving every day. Keeping me safe and warm. |
 | 4 | `star` | green | My North Star | When everything gets loud and busy, you're the steady light that guides me home. |
 | 5 | `candle` | cream | A Light in the Window | No matter how busy you get or how tired, you will always make time for me in your day. I love you for that. |
-| 6 | `snowflake` | green | Some Things Come in Pairs | Mittens. Two halves of a heart make a whole. Thank you for being my other half. |
-| 7 | `stockings` | red | Hung by the Chimney With Care | I can’t wait for us to decorate a space that is just ours. |
+| 6 | `snowflake` | green | Some Things Come in Pairs | Two halves of a heart make a whole. Thank you for being my other half. |
+| 7 | `stockings` | red | Hung by the Chimney With Care | I can't wait for us to decorate a space that is just ours. Make it just how we like it. A cozy and comfy home. |
 | 8 | `wreath` | cream | Round and Round | A wreath has no beginning and no end. Just like my love for you, my sweetheart and best friend. |
 | 9 | `cocoa` | red | Warm Hands, Warm Heart | I want to make you your morning coffee, for as many mornings as you'll let me. |
 | 10 | `gingerbread` | cream | Sweet on You | You make every day a little sweeter, like fresh cookies from the oven. I can't wait for us to make them together. |
-| 11 | `candyCanes` | red | The Quiet Moments | If I could keep just one moment from this year, it would be every evening we share after a long day doing our own thing or together. |
-| 12 | `bell` | green | Ring the Bells | Tomorrow the whole village celebrates you. Sleep well, my love. I can't wait to celebrate you. |
+| 11 | `candyCanes` | red | The Quiet Moments | If I could keep just one moment from this year, it would be every evening we share after a long day doing our own thing or playing a game together. |
+| 12 | `bell` | green | Ring the Bells | Tomorrow we will celebrate you. Sleep well, my love. You deserve all the showers of love because you are truly an amazing person. |
 | 13 | `cake` | green | Happy Birthday, {name}! | I love you more than words can describe. ¶ Thank you for another year of your kindness, humour and love. My world is better in every way because you're in it. ¶ Make a wish and let's work together to achieve it side by side. |
 
 **The full Day 13 card:**
@@ -168,10 +168,10 @@ window.ADVENT_MESSAGES = [
       "No matter how busy you get or how tired, you will always make time for me in your day. I love you for that.",
   ] },
   { day: 6, icon: "snowflake", color: "green", title: "Some Things Come in Pairs", message: [
-      "Mittens. Two halves of a heart make a whole. Thank you for being my other half.",
+      "Two halves of a heart make a whole. Thank you for being my other half.",
   ] },
   { day: 7, icon: "stockings", color: "red", title: "Hung by the Chimney With Care", message: [
-      "I can’t wait for us to decorate a space that is just ours.",
+      "I can't wait for us to decorate a space that is just ours. Make it just how we like it. A cozy and comfy home.",
   ] },
   { day: 8, icon: "wreath", color: "cream", title: "Round and Round", message: [
       "A wreath has no beginning and no end. Just like my love for you, my sweetheart and best friend.",
@@ -183,10 +183,10 @@ window.ADVENT_MESSAGES = [
       "You make every day a little sweeter, like fresh cookies from the oven. I can't wait for us to make them together.",
   ] },
   { day: 11, icon: "candyCanes", color: "red", title: "The Quiet Moments", message: [
-      "If I could keep just one moment from this year, it would be every evening we share after a long day doing our own thing or together.",
+      "If I could keep just one moment from this year, it would be every evening we share after a long day doing our own thing or playing a game together.",
   ] },
   { day: 12, icon: "bell", color: "green", title: "Ring the Bells", message: [
-      "Tomorrow the whole village celebrates you. Sleep well, my love. I can't wait to celebrate you.",
+      "Tomorrow we will celebrate you. Sleep well, my love. You deserve all the showers of love because you are truly an amazing person.",
   ] },
   { day: 13, icon: "cake", color: "green", title: "Happy Birthday, {name}!", message: [
       "I love you more than words can describe.",
