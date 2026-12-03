@@ -62,7 +62,7 @@ window.ADVENT_MESSAGES = [
     color: "cream",
     title: "A Light in the Window",
     message: [
-      "In old villages, people kept a candle burning in the window so anyone out in the cold knew they were welcome. Thank you for always keeping the candle burning in your day. I know there will always be a small corner in your day for me.",
+      "No matter how busy you get or how tired, you will always make time for me in your day. I love you for that.",
     ],
   },
   {

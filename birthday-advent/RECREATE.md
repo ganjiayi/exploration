@@ -124,7 +124,7 @@ Each entry has `day`, `icon`, `color`, `title` and `message` (an array of paragr
 | 2 | `holly` | red | Brighter Than Holly | Your love is as beautiful as the colour of holly in a sea of snow and lush greenery in a Winter Wonderland. |
 | 3 | `gift` | cream | A Gift With No Wrapping | Your love is a gift that keeps on giving every day. Keeping me safe and warm. |
 | 4 | `star` | green | My North Star | When everything gets loud and busy, you're the steady light that guides me home. |
-| 5 | `candle` | cream | A Light in the Window | In old villages, people kept a candle burning in the window so anyone out in the cold knew they were welcome. Thank you for always keeping the candle burning in your day. I know there will always be a small corner in your day for me. |
+| 5 | `candle` | cream | A Light in the Window | No matter how busy you get or how tired, you will always make time for me in your day. I love you for that. |
 | 6 | `snowflake` | green | Some Things Come in Pairs | Mittens. Two halves of a heart make a whole. Thank you for being my other half. |
 | 7 | `stockings` | red | Hung by the Chimney With Care | I can’t wait for us to decorate a space that is just ours. |
 | 8 | `wreath` | cream | Round and Round | A wreath has no beginning and no end. Just like my love for you, my sweetheart and best friend. |
@@ -165,7 +165,7 @@ window.ADVENT_MESSAGES = [
       "When everything gets loud and busy, you're the steady light that guides me home.",
   ] },
   { day: 5, icon: "candle", color: "cream", title: "A Light in the Window", message: [
-      "In old villages, people kept a candle burning in the window so anyone out in the cold knew they were welcome. Thank you for always keeping the candle burning in your day. I know there will always be a small corner in your day for me.",
+      "No matter how busy you get or how tired, you will always make time for me in your day. I love you for that.",
   ] },
   { day: 6, icon: "snowflake", color: "green", title: "Some Things Come in Pairs", message: [
       "Mittens. Two halves of a heart make a whole. Thank you for being my other half.",
