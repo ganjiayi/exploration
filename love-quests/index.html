@@ -119,17 +119,19 @@ textarea{min-height:70px;resize:vertical}
 .btns{display:flex;gap:8px;margin-top:16px}
 .btn{flex:1;min-height:44px;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .btn[data-act=done]{flex:2;white-space:nowrap}
-.btn[data-act=close]{flex:0 0 44px}
 .btn.pri{background:var(--holo);color:#041018;border-color:var(--holo)}
 .btn.del{color:var(--pink);border-color:rgba(255,95,168,.5)}
 .hint{font-size:13px;color:var(--dim);margin-top:6px}
 #card{--c:var(--pink);position:absolute;width:min(380px,calc(100vw - 32px));background:rgba(14,18,44,.94);border-top:3px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 30%,transparent),0 18px 40px rgba(0,0,0,.5);padding:16px 18px 14px;z-index:4;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
 #card[hidden]{display:none}
 #card.him{--c:var(--holo)}
-.ch{display:flex;gap:12px;align-items:center}
+.ch{display:flex;gap:12px;align-items:center;padding-right:44px}
+#card .cx{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;font-size:16px}
+#card .cx:hover{border-color:var(--c)}
+#card .cx:focus-visible{outline:2px solid var(--c)}
 .chip{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--c);color:#160611;font:800 18px Orbitron}
 .ct{font:800 19px/1.1 Orbitron;text-transform:uppercase;overflow-wrap:anywhere}
-.badge{position:absolute;right:0;top:0;background:var(--c);color:#160611;font:800 11px Orbitron;padding:3px 8px}
+.badge{display:inline-block;margin-bottom:10px;background:var(--c);color:#160611;font:800 11px Orbitron;padding:3px 8px}
 .ap{margin-top:10px;font-size:15px}
 .ap b{color:var(--c)}
 .cn{margin:4px 0 0;font-size:15px}
@@ -207,6 +209,7 @@ textarea{min-height:70px;resize:vertical}
 .rb{padding:8px}
 .rt{font-size:13px}
 .ra{flex-direction:column}
+.ra button,.ra label{flex:none;height:36px}
 }
 #toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:40;background:rgba(10,16,38,.95);border:1px solid var(--pink);padding:12px 22px;font:800 16px Orbitron;color:var(--pink);text-shadow:0 0 12px var(--pink);opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
 #toast.on{opacity:1}
@@ -500,6 +503,7 @@ function renderCard() {
   c.hidden = false;
   c.className = q.by;
   c.innerHTML = `
+    <button class="gx cx" type="button" data-act="close" aria-label="Close card">✕</button>
     ${q.isNew && !q.done ? '<span class="badge">New quest</span>' : ''}
     <div class="ch"><span class="chip">${q.by === 'us' ? '♥' : esc(nm(q.by)[0].toUpperCase())}</span><div class="ct">${esc(q.title)}</div></div>
     <div class="ap">${q.by === 'us' ? `<b>+${esc(q.hearts)}♥ each</b> for ${esc(nm('her'))} and ${esc(nm('him'))}` : `<b>+${esc(q.hearts)}♥</b> ${esc(nm(q.by))} will appreciate this`}</div>
@@ -509,7 +513,6 @@ function renderCard() {
     <div class="btns">
       ${q.done ? '<button class="btn" type="button" data-act="undo">Reopen</button>' : '<button class="btn pri" type="button" data-act="done">Quest complete</button>'}
       <button class="btn" type="button" data-act="edit">Edit</button>
-      <button class="btn" type="button" data-act="close" aria-label="Close card">✕</button>
     </div>`;
   placeCard();
 }
