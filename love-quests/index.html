@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Love Quest Map</title>
+<title>A&amp;J Love Quests</title>
 <meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched, and shows each partner's safe house as a home-base marker, and a bell lists upcoming birthdays, the anniversary and quests due this week. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -56,6 +56,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 #side{position:fixed;left:16px;top:16px;bottom:16px;width:360px;display:flex;flex-direction:column;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));box-shadow:inset 0 0 40px rgba(99,242,255,.06);z-index:5}
 .hd{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
 h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
+.tagline{margin:6px 0 0;color:var(--dim);font-size:14px;font-style:italic}
 #zoom .bell{position:relative}
 .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--pink);color:#160611;font:800 11px/20px Orbitron;text-align:center;box-shadow:0 0 10px var(--pink)}
 .dot[hidden]{display:none}
@@ -284,7 +285,8 @@ h1{font-size:21px}
 
 <aside id="side" aria-label="Quest log">
   <div class="hd">
-    <h1>Love quests</h1>
+    <h1>A&amp;J Love Quests</h1>
+    <p class="tagline">To a lifetime of adventures together</p>
   </div>
   <div class="whose">
     <button class="who-b her" id="side-her" type="button" aria-pressed="true"></button>
