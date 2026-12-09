@@ -104,6 +104,7 @@ label{display:block;font-size:14px;color:var(--dim);margin:12px 0 5px}
 input,textarea,select{width:100%;font-size:16px;padding:10px 12px;background:rgba(6,9,20,.7);border:1px solid var(--line);color:var(--ink);border-radius:0}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--holo);box-shadow:0 0 0 1px var(--holo)}
 textarea{min-height:70px;resize:vertical}
+input::placeholder,textarea::placeholder{color:rgba(138,163,199,.5);font-style:italic}
 .icons{display:flex;flex-wrap:wrap;gap:6px}
 .icons button{width:44px;height:44px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer}
 .icons button[aria-pressed=true]{border-color:var(--pink);color:var(--pink);background:rgba(255,95,168,.1)}
@@ -607,7 +608,7 @@ function openForm(q) {
     <label for="f-title">Quest</label>
     <input id="f-title" maxlength="60" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring him a teh tarik' : side === 'him' ? 'Bring her coffee' : 'Movie night'}">
     <label for="f-place">Location</label>
-    <input id="f-place" maxlength="40" list="f-places" value="${esc(v.place)}" placeholder="Pavilion Bukit Jalil">
+    <input id="f-place" maxlength="40" list="f-places" value="${esc(v.place)}" placeholder="Type a place, e.g. a mall or area">
     <datalist id="f-places">${places.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <div class="hint">A mall, area or landmark only. No street address or unit number.</div>
     <label for="f-date">Date</label><input id="f-date" type="date" value="${esc(vd || '')}">
