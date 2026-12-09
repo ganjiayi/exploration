@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where one partner sends missions such as bringing coffee or picking up a parcel, and the other completes them for hearts. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests or his quests. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -26,9 +26,12 @@ button,input,textarea,select{font:inherit;color:inherit}
 .pin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:pointer;width:52px;height:64px}
 .pin svg{width:52px;height:64px;filter:drop-shadow(0 0 8px rgba(99,242,255,.55))}
 .pin.done{opacity:.45}
-.pin.sel svg{filter:drop-shadow(0 0 14px var(--pink))}
+.pin.sel svg{filter:drop-shadow(0 0 16px var(--c))}
+.pin{--c:var(--pink)}
+.pin.him{--c:var(--holo)}
+.pin .tag{color:var(--c)}
 .pin:focus-visible{outline:2px solid var(--pink);outline-offset:4px;border-radius:8px}
-.ping{position:absolute;left:50%;bottom:-6px;width:90px;height:90px;margin-left:-45px;margin-bottom:-45px;border:2px solid var(--pink);border-radius:50%;pointer-events:none;animation:ping 2.2s ease-out infinite}
+.ping{position:absolute;left:50%;bottom:-6px;width:90px;height:90px;margin-left:-45px;margin-bottom:-45px;border:2px solid var(--c);border-radius:50%;pointer-events:none;animation:ping 2.2s ease-out infinite}
 @keyframes ping{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
 .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font:600 12px "Exo 2";color:var(--holo);background:rgba(6,9,20,.75);padding:1px 7px;border:1px solid var(--line)}
 #side{position:fixed;left:16px;top:16px;bottom:16px;width:360px;display:flex;flex-direction:column;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));box-shadow:inset 0 0 40px rgba(99,242,255,.06);z-index:5}
@@ -36,10 +39,22 @@ button,input,textarea,select{font:inherit;color:inherit}
 h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
 .who{color:var(--dim);font-size:14px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .link{background:none;border:0;color:var(--holo);cursor:pointer;padding:6px 0;font-size:14px}
-.meter{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end}
-.big{font:800 40px/1 Orbitron;color:var(--pink);text-shadow:0 0 18px rgba(255,95,168,.6);white-space:nowrap}
+.duo{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.meter{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:end}
+.meter.him .big{color:var(--holo);text-shadow:0 0 18px rgba(99,242,255,.6)}
+.meter.him .bar i{background:var(--holo);box-shadow:0 0 10px var(--holo)}
+.whose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:12px 20px 0}
+.who-b{min-height:52px;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim);text-align:left;padding:6px 12px;line-height:1.2}
+.who-b b{display:block;font:800 14px Orbitron;color:inherit}
+.who-b span{font-size:13px}
+.who-b.her[aria-pressed=true]{border-color:var(--pink);color:var(--ink);background:rgba(255,95,168,.12)}
+.who-b.her[aria-pressed=true] b{color:var(--pink)}
+.who-b.him[aria-pressed=true]{border-color:var(--holo);color:var(--ink);background:rgba(99,242,255,.12)}
+.who-b.him[aria-pressed=true] b{color:var(--holo)}
+.who-b:focus-visible{outline:2px solid var(--ink)}
+.big{font:800 34px/1 Orbitron;color:var(--pink);text-shadow:0 0 18px rgba(255,95,168,.6);white-space:nowrap}
 .big small{font-size:14px;color:var(--dim);font-weight:600;margin-left:4px}
-.lvl{font-size:14px;color:var(--dim)}
+.lvl{font-size:13px;color:var(--dim);line-height:1.3}
 .lvl b{color:var(--ink);font-weight:600}
 .bar{grid-column:1/-1;height:6px;background:rgba(99,242,255,.12);position:relative;margin-top:6px}
 .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--holo),var(--pink));box-shadow:0 0 10px var(--pink)}
@@ -49,13 +64,15 @@ h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
 #list{flex:1;overflow:auto;padding:8px 12px 8px 20px;margin:0;list-style:none}
 .q{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px;margin-bottom:6px;border:1px solid transparent;cursor:pointer;background:rgba(255,255,255,.02)}
 .q:hover{border-color:var(--line)}
-.q.sel{border-color:var(--pink);background:rgba(255,95,168,.08)}
+.q.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
 .q:focus-visible{outline:2px solid var(--holo)}
-.ic{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--holo);color:var(--holo);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.ic{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .ic svg{width:22px;height:22px}
 .qt{font:600 14px/1.2 Orbitron;text-transform:uppercase;overflow-wrap:anywhere}
 .qp{font-size:13px;color:var(--dim);margin-top:3px}
-.qh{font:600 14px Orbitron;color:var(--pink);white-space:nowrap}
+.qh{font:600 14px Orbitron;color:var(--c);white-space:nowrap}
+.q{--c:var(--pink)}
+.q.him{--c:var(--holo)}
 .q.done .qt{text-decoration:line-through;color:var(--dim)}
 .empty{color:var(--dim);padding:24px 4px;text-align:center}
 .ft{padding:12px 20px 18px;border-top:1px solid var(--line)}
@@ -81,14 +98,15 @@ textarea{min-height:70px;resize:vertical}
 .btn.pri{background:var(--holo);color:#041018;border-color:var(--holo)}
 .btn.del{color:var(--pink);border-color:rgba(255,95,168,.5)}
 .hint{font-size:13px;color:var(--dim);margin-top:6px}
-#card{position:absolute;width:min(380px,calc(100vw - 32px));background:rgba(14,18,44,.94);border-top:3px solid var(--pink);box-shadow:0 0 30px rgba(255,95,168,.25),0 18px 40px rgba(0,0,0,.5);padding:16px 18px 14px;z-index:4;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+#card{--c:var(--pink);position:absolute;width:min(380px,calc(100vw - 32px));background:rgba(14,18,44,.94);border-top:3px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 30%,transparent),0 18px 40px rgba(0,0,0,.5);padding:16px 18px 14px;z-index:4;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
 #card[hidden]{display:none}
+#card.him{--c:var(--holo)}
 .ch{display:flex;gap:12px;align-items:center}
-.chip{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--pink);color:#160611;font:800 18px Orbitron}
+.chip{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--c);color:#160611;font:800 18px Orbitron}
 .ct{font:800 19px/1.1 Orbitron;text-transform:uppercase;overflow-wrap:anywhere}
-.badge{position:absolute;right:0;top:0;background:var(--pink);color:#160611;font:800 11px Orbitron;padding:3px 8px}
+.badge{position:absolute;right:0;top:0;background:var(--c);color:#160611;font:800 11px Orbitron;padding:3px 8px}
 .ap{margin-top:10px;font-size:15px}
-.ap b{color:var(--pink)}
+.ap b{color:var(--c)}
 .cn{margin:4px 0 0;font-size:15px}
 .cl{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:var(--holo);display:flex;gap:6px;align-items:center}
 .cl svg{width:15px;height:15px;flex:none}
@@ -96,11 +114,12 @@ textarea{min-height:70px;resize:vertical}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.ping{animation:none;transform:scale(1);opacity:.6}#toast{transition:none}}
 @media(max-width:700px){
-#side{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:56vh}
+#side{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:60vh}
 .hd{padding:14px 16px 10px}
 h1{font-size:21px}
-.big{font-size:30px}
-.meter{margin-top:8px}
+.big{font-size:26px}
+.duo{margin-top:8px}
+.whose{padding:10px 16px 0}
 .tabs{padding:10px 16px 2px}
 #list{padding:6px 10px 6px 16px}
 .ft{padding:10px 16px 12px}
@@ -119,11 +138,11 @@ h1{font-size:21px}
   <div class="hd">
     <h1>Love quests</h1>
     <div class="who"><span id="who"></span><button class="link" id="names" type="button">Edit names</button></div>
-    <div class="meter">
-      <div class="big" id="hearts"></div>
-      <div class="lvl" id="lvl"></div>
-      <div class="bar"><i id="barfill"></i></div>
-    </div>
+    <div class="duo" id="duo"></div>
+  </div>
+  <div class="whose">
+    <button class="who-b her" id="side-her" type="button" aria-pressed="true"></button>
+    <button class="who-b him" id="side-him" type="button" aria-pressed="false"></button>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-active" aria-selected="true" type="button"></button>
@@ -138,17 +157,19 @@ h1{font-size:21px}
 </aside>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":0,"from":"Mei","to":"Daniel","quests":[
-{"id":"q1","title":"Bring her coffee","note":"Iced americano please. I'm so sleepy","place":"Pavilion Bukit Jalil","icon":"coffee","hearts":2,"done":false,"isNew":false},
-{"id":"q2","title":"Pick up her parcel","note":"It's the big pink box. Pleaseeeee","place":"Sunway Pyramid","icon":"bag","hearts":1,"done":false,"isNew":true},
-{"id":"q3","title":"Build furniture","note":"This apartment isn't going to furnish itself","place":"Home base","icon":"home","hearts":3,"done":false,"isNew":false},
-{"id":"q4","title":"Dinner date","note":"You pick. Somewhere with satay","place":"Jalan Alor","icon":"food","hearts":2,"done":false,"isNew":false},
-{"id":"q5","title":"I want bubble tea","note":"Brown sugar, less ice, right NOW","place":"Mid Valley Megamall","icon":"gift","hearts":1,"done":true,"isNew":false}
+<script id="data" type="application/json">{"savedAt":0,"people":{"her":"Jiayi","him":"Arief"},"quests":[
+{"id":"q1","by":"her","title":"Bring her coffee","note":"Iced americano please. I'm so sleepy","place":"Pavilion Bukit Jalil","icon":"coffee","hearts":2,"done":false,"isNew":false},
+{"id":"q2","by":"her","title":"Pick up her parcel","note":"It's the big pink box. Pleaseeeee","place":"Sunway Pyramid","icon":"bag","hearts":1,"done":false,"isNew":true},
+{"id":"q3","by":"her","title":"Build furniture","note":"This apartment isn't going to furnish itself","place":"Home base","icon":"home","hearts":3,"done":false,"isNew":false},
+{"id":"q4","by":"her","title":"I want bubble tea","note":"Brown sugar, less ice, right NOW","place":"Mid Valley Megamall","icon":"gift","hearts":1,"done":true,"isNew":false},
+{"id":"q5","by":"him","title":"Cheer him on at futsal","note":"Bring the loud voice. Snacks optional","place":"Bukit Jalil","icon":"heart","hearts":2,"done":false,"isNew":true},
+{"id":"q6","by":"him","title":"Nasi lemak run","note":"Extra sambal, he's been good","place":"Kampung Baru","icon":"food","hearts":1,"done":false,"isNew":false},
+{"id":"q7","by":"him","title":"Pick a movie for tonight","note":"No horror this time","place":"Home base","icon":"car","hearts":1,"done":true,"isNew":false}
 ]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-const LS = 'love-quests-v1';
+const LS = 'love-quests-v2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -166,13 +187,17 @@ const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const LOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>';
 
 let state;
-try { state = JSON.parse($('data').textContent); } catch (e) { state = {savedAt:0, from:'Me', to:'You', quests:[]}; }
+try { state = JSON.parse($('data').textContent); } catch (e) { state = {savedAt:0, people:{her:'Jiayi', him:'Arief'}, quests:[]}; }
 try {
   const ls = JSON.parse(localStorage.getItem(LS) || 'null');
   if (ls && ls.savedAt > state.savedAt) state = ls;
 } catch (e) {}
+if (!state.people) { state.people = {her:'Jiayi', him:'Arief'}; delete state.from; delete state.to; }
+for (const q of state.quests) if (q.by !== 'him') q.by = 'her';
+const other = k => k === 'her' ? 'him' : 'her';
+const nm = k => state.people[k] || (k === 'her' ? 'Her' : 'Him');
 
-let tab = 'active', sel = null, editing = null, artifact = null, readOnly = false, timer = 0;
+let side = 'her', tab = 'active', sel = null, editing = null, artifact = null, readOnly = false, timer = 0;
 
 /* ---------- holographic city ---------- */
 function drawCity() {
@@ -220,16 +245,26 @@ function pos(q) {
   return phone ? {x: 10 + a * 80, y: 12 + b * 26} : {x: 36 + a * 56, y: 16 + b * 70};
 }
 
-const active = () => state.quests.filter(q => !q.done);
-const done = () => state.quests.filter(q => q.done);
-const totalHearts = () => done().reduce((n, q) => n + (+q.hearts || 1), 0);
+const mine = () => state.quests.filter(q => q.by === side);
+const active = () => mine().filter(q => !q.done);
+const done = () => mine().filter(q => q.done);
+/* hearts are earned by the one who clears the other's quests */
+const earned = k => state.quests.filter(q => q.done && q.by === other(k)).reduce((n, q) => n + (+q.hearts || 1), 0);
 
 function render() {
-  const t = totalHearts(), lvl = Math.floor(t / 10) + 1, into = t % 10;
-  $('who').textContent = `Issued by ${state.from} for ${state.to}`;
-  $('hearts').innerHTML = `${t}<small>♥</small>`;
-  $('lvl').innerHTML = `Level <b>${lvl}</b> boyfriend<br>${10 - into} ♥ to level ${lvl + 1}`;
-  $('barfill').style.width = into * 10 + '%';
+  $('who').textContent = `${nm('her')} ♥ ${nm('him')}`;
+  $('duo').innerHTML = ['him', 'her'].map(k => {
+    const t = earned(k), lvl = Math.floor(t / 10) + 1, into = t % 10;
+    return `<div class="meter ${k}"><div class="big">${t}<small>♥</small></div>
+      <div class="lvl"><b>${esc(nm(k))}</b><br>Lv ${lvl} ${k === 'him' ? 'boyfriend' : 'girlfriend'}</div>
+      <div class="bar" title="${10 - into} ♥ to level ${lvl + 1}"><i style="width:${into * 10}%"></i></div></div>`;
+  }).join('');
+  for (const k of ['her', 'him']) {
+    const b = $('side-' + k), open = state.quests.filter(q => q.by === k && !q.done).length;
+    b.setAttribute('aria-pressed', side === k);
+    b.innerHTML = `<b>${esc(nm(k))}'s quests</b><span>${open} open for ${esc(nm(other(k)))}</span>`;
+  }
+  $('new').textContent = `+ New quest for ${nm(other(side))}`;
   $('tab-active').textContent = `Active ${active().length}`;
   $('tab-done').textContent = `Cleared ${done().length}`;
   $('tab-active').setAttribute('aria-selected', tab === 'active');
@@ -237,18 +272,19 @@ function render() {
 
   const items = tab === 'active' ? active() : done();
   $('list').innerHTML = items.length ? items.map(q => `
-    <li class="q${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" tabindex="0" data-id="${esc(q.id)}">
+    <li class="q ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" tabindex="0" data-id="${esc(q.id)}">
       <span class="ic">${ico(q.icon)}</span>
       <span><div class="qt">${esc(q.title)}</div><div class="qp">${esc(q.place)}</div></span>
       <span class="qh">+${esc(q.hearts)}♥</span>
-    </li>`).join('') : `<li class="empty">${tab === 'active' ? 'No active quests. Send one!' : 'Nothing cleared yet.'}</li>`;
+    </li>`).join('') : `<li class="empty">${tab === 'active' ? `No open quests from ${esc(nm(side))}.` : 'Nothing cleared yet.'}</li>`;
 
   $('pins').innerHTML = state.quests.filter(q => !q.done || q.id === sel).map(q => {
     const p = pos(q);
-    return `<button class="pin${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(q.title)} at ${esc(q.place)}">
+    const col = q.by === 'him' ? '#63f2ff' : '#ff5fa8';
+    return `<button class="pin ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(nm(q.by))}'s quest: ${esc(q.title)} at ${esc(q.place)}">
       ${q.id === sel ? '<span class="ping"></span>' : ''}
-      <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="#0b1230" stroke="${q.id === sel ? '#ff5fa8' : '#63f2ff'}" stroke-width="2.5"/>
-      <g transform="translate(15 15)" color="${q.id === sel ? '#ff5fa8' : '#63f2ff'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.icon] || ICONS.heart}</svg></g>
+      <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="${q.id === sel ? '#1a1f48' : '#0b1230'}" stroke="${col}" stroke-width="${q.id === sel ? 3.5 : 2.5}"/>
+      <g transform="translate(15 15)" color="${col}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.icon] || ICONS.heart}</svg></g>
       <path d="M40 4 a4 4 0 0 1 6 5 l-5 5 -5-5 a4 4 0 0 1 4-5z" fill="#ff5fa8"/></svg>
       <span class="tag">${esc(q.place)}</span>
     </button>`;
@@ -260,10 +296,11 @@ function renderCard() {
   const c = $('card'), q = state.quests.find(x => x.id === sel);
   if (!q) { c.hidden = true; return; }
   c.hidden = false;
+  c.className = q.by;
   c.innerHTML = `
     ${q.isNew && !q.done ? '<span class="badge">New quest</span>' : ''}
-    <div class="ch"><span class="chip">${esc((state.from || '?')[0].toUpperCase())}</span><div class="ct">${esc(q.title)}</div></div>
-    <div class="ap"><b>+${esc(q.hearts)}♥</b> ${esc(state.from)} will appreciate this</div>
+    <div class="ch"><span class="chip">${esc(nm(q.by)[0].toUpperCase())}</span><div class="ct">${esc(q.title)}</div></div>
+    <div class="ap"><b>+${esc(q.hearts)}♥</b> ${esc(nm(q.by))} will appreciate this</div>
     ${q.note ? `<p class="cn">${esc(q.note)}</p>` : ''}
     <div class="cl">${LOC}<span>${esc(q.place)}</span></div>
     <div class="btns">
@@ -286,7 +323,7 @@ function openForm(q) {
   const v = q || {title:'', note:'', place:'', icon:'coffee', hearts:1};
   $('form').innerHTML = `
     <label for="f-title">Quest</label>
-    <input id="f-title" maxlength="40" required value="${esc(v.title)}" placeholder="Bring her coffee">
+    <input id="f-title" maxlength="40" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring her coffee' : 'Get him a teh tarik'}">
     <label for="f-note">Message</label>
     <textarea id="f-note" maxlength="140" placeholder="Iced americano please">${esc(v.note)}</textarea>
     <label for="f-place">Place name</label>
@@ -313,8 +350,8 @@ function closeForm() { editing = null; $('side').classList.remove('editing'); $(
 function openNames() {
   editing = 'names';
   $('form').innerHTML = `
-    <label for="n-from">Quest giver</label><input id="n-from" maxlength="20" value="${esc(state.from)}">
-    <label for="n-to">Hero</label><input id="n-to" maxlength="20" value="${esc(state.to)}">
+    <label for="n-from">Girlfriend</label><input id="n-from" maxlength="20" value="${esc(nm('her'))}">
+    <label for="n-to">Boyfriend</label><input id="n-to" maxlength="20" value="${esc(nm('him'))}">
     <div class="btns"><button class="btn" type="button" id="f-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>`;
   $('side').classList.add('editing'); $('new').hidden = true; $('n-from').focus();
 }
@@ -339,10 +376,11 @@ let tt = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
 
 /* ---------- events ---------- */
-function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x => x.id === id); if (q && q.isNew) { q.isNew = false; save(); } render(); }
+function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x => x.id === id); if (q && sel) { side = q.by; tab = q.done ? 'done' : 'active'; } if (q && q.isNew) { q.isNew = false; save(); } render(); }
 $('list').addEventListener('click', e => { const li = e.target.closest('.q'); if (li) pick(li.dataset.id); });
 $('list').addEventListener('keydown', e => { const li = e.target.closest('.q'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li.dataset.id); } });
 $('pins').addEventListener('click', e => { const b = e.target.closest('.pin'); if (b) pick(b.dataset.id); });
+for (const k of ['her', 'him']) $('side-' + k).addEventListener('click', () => { side = k; tab = 'active'; sel = (active()[0] || {}).id || null; if (editing) closeForm(); render(); });
 $('tab-active').addEventListener('click', () => { tab = 'active'; render(); });
 $('tab-done').addEventListener('click', () => { tab = 'done'; render(); });
 $('new').addEventListener('click', () => openForm(null));
@@ -350,7 +388,7 @@ $('names').addEventListener('click', openNames);
 $('card').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const q = state.quests.find(x => x.id === sel); if (!q) return;
-  if (a.dataset.act === 'done') { q.done = true; q.doneAt = Date.now(); save(); toast(`Quest complete  +${q.hearts} ♥`); }
+  if (a.dataset.act === 'done') { q.done = true; q.doneAt = Date.now(); save(); toast(`Quest complete  +${q.hearts} ♥ ${nm(other(q.by))}`); }
   if (a.dataset.act === 'undo') { q.done = false; save(); }
   if (a.dataset.act === 'edit') { openForm(q); return; }
   if (a.dataset.act === 'close') sel = null;
@@ -365,7 +403,7 @@ $('form').addEventListener('click', e => {
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   if (editing === 'names') {
-    state.from = $('n-from').value.trim() || state.from; state.to = $('n-to').value.trim() || state.to;
+    state.people.her = $('n-from').value.trim() || nm('her'); state.people.him = $('n-to').value.trim() || nm('him');
     save(); closeForm(); render(); return;
   }
   const title = $('f-title').value.trim(), place = $('f-place').value.trim();
@@ -373,7 +411,7 @@ $('form').addEventListener('submit', e => {
   const icon = ($('f-icons').querySelector('[aria-pressed=true]') || {}).dataset?.icon || 'heart';
   const data = {title, place, note: $('f-note').value.trim(), hearts: +$('f-hearts').value, icon};
   if (editing === 'new') {
-    const q = {id: 'q' + Date.now().toString(36), done: false, isNew: true, createdAt: Date.now(), ...data};
+    const q = {id: 'q' + Date.now().toString(36), by: side, done: false, isNew: true, createdAt: Date.now(), ...data};
     state.quests.unshift(q); sel = q.id; tab = 'active'; toast('Quest sent');
   } else Object.assign(state.quests.find(q => q.id === editing), data);
   save(); closeForm(); render();
