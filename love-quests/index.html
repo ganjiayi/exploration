@@ -593,8 +593,7 @@ function render() {
     const col = q.by === 'him' ? '#63f2ff' : q.by === 'us' ? '#ffd36e' : '#ff5fa8';
     return `<button class="pin ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}px;top:${p.y}px" aria-label="${esc(q.title)}${q.when ? ', ' + esc(fmtWhen(q.when)) : ''}${q.place ? ' at ' + esc(q.place) : ''}">
       ${q.id === sel ? '<span class="ping"></span>' : ''}
-      <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="${q.id === sel ? '#1a1f48' : '#0b1230'}" stroke="${col}" stroke-width="${q.id === sel ? 3.5 : 2.5}"/>
-      <path d="M40 4 a4 4 0 0 1 6 5 l-5 5 -5-5 a4 4 0 0 1 4-5z" fill="#ff5fa8"/></svg>
+      <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="${q.id === sel ? '#1a1f48' : '#0b1230'}" stroke="${col}" stroke-width="${q.id === sel ? 3.5 : 2.5}"/></svg>
       <i class="ph ph-${icn(q.icon)} pin-i" aria-hidden="true"></i>
       <span class="tag">${esc(q.place || fmtWhen(q.when, true) || q.title)}</span>
     </button>`;
