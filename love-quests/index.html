@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched, and shows each partner's safe house as a home-base marker labelled with an area name. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched, and shows each partner's safe house as a home-base marker. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
@@ -41,6 +41,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .base .hex{width:54px;height:54px;display:grid;place-items:center;font-size:26px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,#0b1230);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);box-shadow:inset 0 0 0 2px var(--c);filter:drop-shadow(0 0 10px var(--c))}
 .base .btag{text-align:center;font-size:12px;line-height:1.25;color:var(--ink);background:rgba(6,9,20,.8);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);padding:3px 8px;white-space:nowrap}
 .base .btag b{display:block;font:700 11px Orbitron;color:var(--c)}
+.base .btag{padding:4px 8px}
 .pin.sel svg{filter:drop-shadow(0 0 16px var(--c))}
 .pin{--c:var(--pink)}
 .pin.him{--c:var(--holo)}
@@ -280,13 +281,13 @@ h1{font-size:21px}
     <div class="mh"><h2 id="s-title"><i class="ph ph-gear-six" aria-hidden="true"></i>Settings</h2><button class="gx" type="button" id="s-close" aria-label="Close settings">✕</button></div>
     <fieldset class="prof her"><legend>Girlfriend</legend>
       <label for="n-from">Name</label><input id="n-from" maxlength="20">
-      <label for="h-her">Safe house</label><input id="h-her" maxlength="30" placeholder="Area name only, e.g. a suburb">
+      <label for="h-her">Safe house</label><input id="h-her" maxlength="30" placeholder="Area, e.g. a suburb">
     </fieldset>
     <fieldset class="prof him"><legend>Boyfriend</legend>
       <label for="n-to">Name</label><input id="n-to" maxlength="20">
-      <label for="h-him">Safe house</label><input id="h-him" maxlength="30" placeholder="Area name only, e.g. a suburb">
+      <label for="h-him">Safe house</label><input id="h-him" maxlength="30" placeholder="Area, e.g. a suburb">
     </fieldset>
-    <p class="hint">Safe houses show on the map as an area name only, at a made-up spot. Never add a street or unit number.</p>
+    <p class="hint">Only used to place the safe-house marker roughly on the map. The area is never shown there. Area names only, never a street or unit number.</p>
     <div class="btns"><button class="btn" type="button" id="s-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>
   </form>
 </section>
@@ -410,7 +411,7 @@ function layout() {
   const out = {}, seen = {};
   for (const k of ['her', 'him']) {
     const h = (state.homes[k] || '').trim(); if (!h) continue;
-    const key = h.toLowerCase(), n = seen[key] = (seen[key] || 0) + 1, base = hashPos(key, Rg);
+    const key = h.toLowerCase(), n = seen[key] = (seen[key] || 0) + 1, base = areaPos(h, Rg) || hashPos(key, Rg);
     out['home-' + k] = capH('home-' + k, n === 1 ? base : clampR({x: base.x + 6, y: base.y + 6}));
   }
   for (const q of qs.filter(q => q.place)) {
@@ -433,12 +434,21 @@ function layout() {
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
       const a = out[ids[i]], b = out[ids[j]], d = dist(a, b);
       if (d >= minD) continue;
-      const [ax, ay] = px(a), [bx, by] = px(b), ang = d < 0.01 ? i + j : Math.atan2(by - ay, bx - ax), push = (minD - d) / 2;
-      out[ids[i]] = capH(ids[i], clampR({x: a.x - Math.cos(ang) * push / W * 100, y: a.y - Math.sin(ang) * push / H * 100}));
-      out[ids[j]] = capH(ids[j], clampR({x: b.x + Math.cos(ang) * push / W * 100, y: b.y + Math.sin(ang) * push / H * 100}));
+      const [ax, ay] = px(a), [bx, by] = px(b), ang = d < 0.01 ? i + j : Math.atan2(by - ay, bx - ax);
+      const fa = ids[i].startsWith('home-') ? 0 : ids[j].startsWith('home-') ? 2 : 1, fb = 2 - fa, push = (minD - d) / 2;
+      out[ids[i]] = capH(ids[i], clampR({x: a.x - Math.cos(ang) * push * fa / W * 100, y: a.y - Math.sin(ang) * push * fa / H * 100}));
+      out[ids[j]] = capH(ids[j], clampR({x: b.x + Math.cos(ang) * push * fb / W * 100, y: b.y + Math.sin(ang) * push * fb / H * 100}));
     }
   }
   LAY = out;
+}
+/* Rough centres of Klang Valley areas (lat, lng), used only to place a safe house approximately.
+   The area name itself is never shown on the map. */
+const AREAS = {kepong:[3.214,101.636], cyberjaya:[2.922,101.651], putrajaya:[2.926,101.696], 'bukit jalil':[3.058,101.690], klcc:[3.158,101.712], 'bukit bintang':[3.146,101.711], 'mid valley':[3.118,101.677], bangsar:[3.130,101.670], 'mont kiara':[3.170,101.650], damansara:[3.150,101.620], 'petaling jaya':[3.107,101.607], 'subang jaya':[3.050,101.585], puchong:[3.025,101.617], 'seri kembangan':[3.020,101.710], cheras:[3.100,101.740], ampang:[3.150,101.760], setapak:[3.200,101.720], sentul:[3.180,101.690], kajang:[2.993,101.790], 'shah alam':[3.073,101.518], klang:[3.044,101.445]};
+function areaPos(name, Rg) {
+  const key = Object.keys(AREAS).find(k => name.toLowerCase().includes(k)); if (!key) return null;
+  const [la, ln] = AREAS[key], fx = (ln - 101.42) / 0.40, fy = (3.26 - la) / 0.38;
+  return {x: Rg.x0 + Math.min(1, Math.max(0, fx)) * (Rg.x1 - Rg.x0), y: Rg.y0 + Math.min(1, Math.max(0, fy)) * (Rg.y1 - Rg.y0)};
 }
 function hashPos(str, Rg) {
   let h = 2166136261;
@@ -518,9 +528,9 @@ function render() {
     </button>`;
   }).join('') + ['her', 'him'].filter(k => LAY['home-' + k]).map(k => {
     const p = toScreen(LAY['home-' + k]);
-    return `<div class="base ${k}" data-id="home-${k}" style="left:${p.x}px;top:${p.y}px" role="img" aria-label="${esc(nm(k))}'s safe house, ${esc(state.homes[k])}">
+    return `<div class="base ${k}" data-id="home-${k}" style="left:${p.x}px;top:${p.y}px" role="img" aria-label="${esc(nm(k))}'s safe house">
       <span class="hex"><i class="ph ph-house-line" aria-hidden="true"></i></span>
-      <span class="btag"><b>${esc(nm(k))}'s safe house</b>${esc(state.homes[k])}</span></div>`;
+      <span class="btag"><b>${esc(nm(k))}'s safe house</b></span></div>`;
   }).join('');
   renderCard();
 }
@@ -631,7 +641,7 @@ function openForm(q) {
   const [th, tm] = vt ? vt.split(':').map(Number) : [null, 0];
   const h12 = th == null ? '' : th % 12 || 12, ap = th != null && th >= 12 ? 'PM' : 'AM';
   const mins = Array.from({length: 12}, (_, i) => i * 5); if (!mins.includes(tm)) mins.push(tm); mins.sort((a, b) => a - b);
-  const places = [...new Set([state.homes.her, state.homes.him, ...state.quests.map(x => x.place)].filter(Boolean))];
+  const places = [...new Set(state.quests.map(x => x.place).filter(Boolean))];
   $('form').innerHTML = `
     <label for="f-title">Quest</label>
     <input id="f-title" maxlength="60" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring him a teh tarik' : side === 'him' ? 'Bring her coffee' : 'Movie night'}">
