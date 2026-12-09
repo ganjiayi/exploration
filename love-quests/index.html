@@ -85,7 +85,9 @@ h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
 .gsub{margin:0;padding:12px 22px 4px;color:var(--dim);font-size:14px}
 .meter.him .big{color:var(--holo);text-shadow:0 0 18px rgba(99,242,255,.6)}
 .meter.him .bar i{background:var(--holo);box-shadow:0 0 10px var(--holo)}
-.whose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 20px 0}
+.whose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:12px 20px 0}
+.whose .who-b{padding:6px 7px}.whose .who-b b{font-size:11px;white-space:nowrap}.whose .who-b span{white-space:nowrap;font-size:12px}
+.who-b.all[aria-pressed=true]{border-color:var(--ink);color:var(--ink);background:rgba(255,255,255,.08)}
 .who-b{min-height:52px;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim);text-align:left;padding:6px 12px;line-height:1.2}
 .who-b b{display:block;font:800 12px/1.2 Orbitron;color:inherit}
 .who-b span{font-size:13px}
@@ -289,6 +291,7 @@ h1{font-size:21px}
     <p class="tagline">To a lifetime of adventures together</p>
   </div>
   <div class="whose">
+    <button class="who-b all" id="side-all" type="button" aria-pressed="false"></button>
     <button class="who-b her" id="side-her" type="button" aria-pressed="true"></button>
     <button class="who-b him" id="side-him" type="button" aria-pressed="false"></button>
     <button class="who-b us" id="side-us" type="button" aria-pressed="false"></button>
@@ -352,7 +355,7 @@ h1{font-size:21px}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":1796807412881,"people":{"her":"Jiayi","him":"Arief"},"homes":{"her":"Kepong","him":"Cyberjaya"},"days":{"her":"01-16","him":"12-13","us":"01-24"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
+<script id="data" type="application/json">{"savedAt":1796809519443,"people":{"her":"Jiayi","him":"Arief"},"homes":{"her":"Kepong","him":"Cyberjaya"},"days":{"her":"01-16","him":"12-13","us":"01-24"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"Putrajaya","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -547,7 +550,7 @@ let sortDir = 'asc';
 try { if (localStorage.getItem('love-quests-sort') === 'desc') sortDir = 'desc'; } catch (e) {}
 /* undated quests always go last */
 const bySort = (a, b) => !a.when !== !b.when ? (a.when ? -1 : 1) : (sortDir === 'asc' ? 1 : -1) * (a.when || '').localeCompare(b.when || '');
-const mine = () => state.quests.filter(q => q.by === side).sort(bySort);
+const mine = () => state.quests.filter(q => side === 'all' || q.by === side).sort(bySort);
 const active = () => mine().filter(q => !q.done);
 const done = () => mine().filter(q => q.done);
 /* hearts are earned by clearing the other's quests; quests together give both the hearts */
@@ -564,13 +567,13 @@ function renderNotes() {
 }
 function render() {
   renderNotes();
-  for (const k of ['her', 'him', 'us']) {
-    const b = $('side-' + k), open = state.quests.filter(q => q.by === k && !q.done).length;
+  for (const k of ['all', 'her', 'him', 'us']) {
+    const b = $('side-' + k), open = state.quests.filter(q => (k === 'all' || q.by === k) && !q.done).length;
     b.setAttribute('aria-pressed', side === k);
-    b.innerHTML = k === 'us' ? `<b>Together</b><span>${open} open</span>` : `<b>For ${esc(nm(other(k)))}</b><span>${open} open</span>`;
-    b.title = k === 'us' ? 'Quests you do together' : `${nm(k)}'s quests for ${nm(other(k))}`;
+    b.innerHTML = k === 'all' ? `<b>All</b><span>${open} open</span>` : k === 'us' ? `<b>Together</b><span>${open} open</span>` : `<b>For ${esc(nm(other(k)))}</b><span>${open} open</span>`;
+    b.title = k === 'all' ? 'Every quest: his, hers and together' : k === 'us' ? 'Quests you do together' : `${nm(k)}'s quests for ${nm(other(k))}`;
   }
-  $('new').textContent = side === 'us' ? '+ New quest together' : `+ New quest for ${nm(other(side))}`;
+  $('new').textContent = side === 'all' ? '+ New quest' : side === 'us' ? '+ New quest together' : `+ New quest for ${nm(other(side))}`;
   renderGallery();
   $('tab-active').textContent = `Active ${active().length}`;
   $('tab-done').textContent = `Cleared ${done().length}`;
@@ -585,7 +588,7 @@ function render() {
       <span class="ic">${ico(q.icon)}</span>
       <span><div class="qt">${esc(q.title)}</div><div class="qp">${esc([fmtWhen(q.when), q.place].filter(Boolean).join(' · '))}</div></span>
       <span class="qh">+${esc(q.hearts)}♥</span>
-    </li>`).join('') : `<li class="empty">${tab === 'active' ? (side === 'us' ? 'No quests together yet.' : `No open quests for ${esc(nm(other(side)))}.`) : 'Nothing cleared yet.'}</li>`;
+    </li>`).join('') : `<li class="empty">${tab === 'active' ? (side === 'all' ? 'No open quests.' : side === 'us' ? 'No quests together yet.' : `No open quests for ${esc(nm(other(side)))}.`) : 'Nothing cleared yet.'}</li>`;
 
   layout();
   $('pins').innerHTML = state.quests.filter(q => !q.done || q.id === sel).map(q => {
@@ -595,7 +598,7 @@ function render() {
       ${q.id === sel ? '<span class="ping"></span>' : ''}
       <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="${q.id === sel ? '#1a1f48' : '#0b1230'}" stroke="${col}" stroke-width="${q.id === sel ? 3.5 : 2.5}"/></svg>
       <i class="ph ph-${icn(q.icon)} pin-i" aria-hidden="true"></i>
-      <span class="tag">${esc(q.place || fmtWhen(q.when, true) || q.title)}</span>
+      <span class="tag">${esc(fmtWhen(q.when, true) || q.place || q.title)}</span>
     </button>`;
   }).join('') + ['her', 'him'].filter(k => LAY['home-' + k]).map(k => {
     const p = toScreen(LAY['home-' + k]);
@@ -713,7 +716,10 @@ function openForm(q) {
   const h12 = th == null ? '' : th % 12 || 12, ap = th != null && th >= 12 ? 'PM' : 'AM';
   const mins = Array.from({length: 12}, (_, i) => i * 5); if (!mins.includes(tm)) mins.push(tm); mins.sort((a, b) => a - b);
   const places = [...new Set(state.quests.map(x => x.place).filter(Boolean))];
+  const pickBy = !q && side === 'all';
   $('form').innerHTML = `
+    ${pickBy ? `<label for="f-by">Quest type</label>
+    <select id="f-by"><option value="her">For ${esc(nm('him'))}</option><option value="him">For ${esc(nm('her'))}</option><option value="us">Together</option></select>` : ''}
     <label for="f-title">Quest</label>
     <input id="f-title" maxlength="60" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring him a teh tarik' : side === 'him' ? 'Bring her coffee' : 'Movie night'}">
     <label for="f-place">Location</label>
@@ -786,11 +792,11 @@ function reveal(q) {
   const x0 = phone ? 30 : 420, x1 = W - 40, y0 = phone ? 290 : 80, y1 = phone ? H * 0.46 - 10 : H - 40;
   if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) { cam.x += (x0 + x1) / 2 - p.x; cam.y += (y0 + y1) / 2 - p.y; applyCam(); }
 }
-function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x => x.id === id); if (q && sel) { side = q.by; tab = q.done ? 'done' : 'active'; } if (q && q.isNew) { q.isNew = false; save(); } render(); if (q && sel) reveal(q); }
+function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x => x.id === id); if (q && sel) { if (side !== 'all') side = q.by; tab = q.done ? 'done' : 'active'; } if (q && q.isNew) { q.isNew = false; save(); } render(); if (q && sel) reveal(q); }
 $('list').addEventListener('click', e => { const li = e.target.closest('.q'); if (li) pick(li.dataset.id); });
 $('list').addEventListener('keydown', e => { const li = e.target.closest('.q'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li.dataset.id); } });
 $('pins').addEventListener('click', e => { const b = e.target.closest('.pin'); if (b) pick(b.dataset.id); });
-for (const k of ['her', 'him', 'us']) $('side-' + k).addEventListener('click', () => { side = k; tab = 'active'; sel = (active()[0] || {}).id || null; if (editing) closeForm(); render(); });
+for (const k of ['all', 'her', 'him', 'us']) $('side-' + k).addEventListener('click', () => { side = k; tab = 'active'; sel = (active()[0] || {}).id || null; if (editing) closeForm(); render(); });
 $('tab-active').addEventListener('click', () => { tab = 'active'; render(); });
 $('tab-done').addEventListener('click', () => { tab = 'done'; render(); });
 function toggleNotes(open) {
@@ -835,7 +841,7 @@ $('form').addEventListener('submit', e => {
   const icon = ($('f-icons').querySelector('[aria-pressed=true]') || {}).dataset?.icon || 'heart';
   const data = {title, place, when, note: $('f-note').value.trim(), hearts: +$('f-hearts').value, icon};
   if (editing === 'new') {
-    const q = {id: 'q' + Date.now().toString(36), by: side, done: false, isNew: true, createdAt: Date.now(), ...data};
+    const q = {id: 'q' + Date.now().toString(36), by: $('f-by') ? $('f-by').value : side, done: false, isNew: true, createdAt: Date.now(), ...data};
     state.quests.unshift(q); sel = q.id; tab = 'active'; toast('Quest sent');
   } else Object.assign(state.quests.find(q => q.id === editing), data);
   save(); closeForm(); render();
