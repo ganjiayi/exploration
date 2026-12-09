@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests or his quests. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests or his quests. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -110,7 +110,70 @@ textarea{min-height:70px;resize:vertical}
 .cn{margin:4px 0 0;font-size:15px}
 .cl{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:var(--holo);display:flex;gap:6px;align-items:center}
 .cl svg{width:15px;height:15px;flex:none}
-#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:9;background:rgba(10,16,38,.95);border:1px solid var(--pink);padding:12px 22px;font:800 16px Orbitron;color:var(--pink);text-shadow:0 0 12px var(--pink);opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:12px;border:1px solid var(--line)}
+.nav button{min-height:40px;background:transparent;border:0;color:var(--dim);cursor:pointer;font:600 14px Orbitron}
+.nav button[aria-pressed=true]{background:var(--holo);color:#041018}
+.nav button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
+#gal{position:fixed;left:392px;top:16px;right:16px;bottom:16px;z-index:6;display:flex;flex-direction:column;background:rgba(6,9,22,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+#gal[hidden]{display:none}
+.gh{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.gh h2{font:800 26px/1.05 Orbitron;margin:0;flex:1 1 220px}
+.gh h2 small{display:block;font:500 14px "Exo 2";color:var(--dim);margin-top:6px}
+.gsw{display:flex;gap:6px}
+.gsw button{min-height:44px;padding:0 14px;background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;font-weight:600;white-space:nowrap}
+.gsw button.him[aria-pressed=true]{border-color:var(--holo);color:var(--holo);background:rgba(99,242,255,.1)}
+.gsw button.her[aria-pressed=true]{border-color:var(--pink);color:var(--pink);background:rgba(255,95,168,.1)}
+.gx{width:44px;height:44px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer;font-size:18px}
+#grid{flex:1;overflow:auto;padding:20px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;align-content:start}
+.rw{--c:var(--holo);position:relative;display:flex;flex-direction:column;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.rw.her{--c:var(--pink)}
+.ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0b1230;border:0;padding:0;cursor:pointer;display:block;width:100%}
+.ph img,.ph .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rw.locked .ph img,.rw.locked .ph .art{filter:blur(22px) saturate(1.2);transform:scale(1.25)}
+.rw.locked .ph{cursor:default}
+.ph:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.lockv{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:linear-gradient(180deg,rgba(6,9,22,.15),rgba(6,9,22,.55));color:var(--ink);text-align:center;padding:12px}
+.lk{width:72px;height:72px;display:grid;place-items:center;border:2px solid var(--c);color:var(--c);background:rgba(6,9,22,.6);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);filter:drop-shadow(0 0 10px var(--c))}
+.lk svg{width:30px;height:30px}
+.lockv b{font:800 16px Orbitron;color:var(--c);text-shadow:0 0 10px rgba(6,9,22,.9)}
+.lockv span{font-size:13px;color:var(--ink);text-shadow:0 1px 4px #000}
+.rb{padding:10px 12px 12px}
+.rt{font:600 14px/1.25 Orbitron;overflow-wrap:anywhere}
+.rm{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--dim)}
+.rm .cost{color:var(--c);font-weight:600;white-space:nowrap}
+.pbar{height:4px;background:rgba(255,255,255,.08);margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.ra{display:flex;gap:6px;margin-top:10px}
+.ra button,.ra label{flex:1;height:38px;padding:0 6px;margin:0;line-height:1;font-family:inherit;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;font-size:13px}
+.ra label:focus-within,.ra button:focus-visible{outline:2px solid var(--c)}
+.ra input{position:absolute;opacity:0;width:1px;height:1px}
+.opened{position:absolute;left:8px;top:8px;background:var(--c);color:#041018;font:800 11px Orbitron;padding:3px 8px}
+.add{display:grid;place-content:center;justify-items:center;gap:8px;min-height:260px;border:1px dashed var(--line);background:transparent;color:var(--dim);cursor:pointer;font-weight:600}
+.add b{font:800 34px Orbitron;color:var(--holo)}
+.add:focus-visible{outline:2px solid var(--holo)}
+#rform{display:none;padding:18px 22px;border-bottom:1px solid var(--line);grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px 14px;align-items:end}
+#rform.on{display:grid}
+#rform label{margin:0 0 5px}
+#rform .btns{margin:0}
+#rform .hint{grid-column:1/-1;margin:0}
+#lb{position:fixed;inset:0;z-index:10;background:rgba(3,5,12,.94);display:grid;place-items:center;padding:20px}
+#lb[hidden]{display:none}
+#lb figure{margin:0;max-width:min(900px,100%);max-height:100%;display:grid;gap:10px;justify-items:center}
+#lb img,#lb .art{max-width:100%;max-height:80vh;border:1px solid var(--line)}
+#lb .art{position:relative;width:min(420px,80vw);aspect-ratio:4/5}
+#lb figcaption{font:600 16px Orbitron;text-align:center}
+#lb .gx{position:absolute;right:16px;top:16px}
+@media(max-width:700px){
+#gal{left:8px;right:8px;top:8px;bottom:8px;z-index:8}
+.gh{padding:14px}
+.gh h2{font-size:21px}
+#grid{padding:14px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#rform{grid-template-columns:minmax(0,1fr);padding:14px}
+.rb{padding:8px}
+.rt{font-size:13px}
+.ra{flex-direction:column}
+}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:12;background:rgba(10,16,38,.95);border:1px solid var(--pink);padding:12px 22px;font:800 16px Orbitron;color:var(--pink);text-shadow:0 0 12px var(--pink);opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.ping{animation:none;transform:scale(1);opacity:.6}#toast{transition:none}}
 @media(max-width:700px){
@@ -139,6 +202,7 @@ h1{font-size:21px}
     <h1>Love quests</h1>
     <div class="who"><span id="who"></span><button class="link" id="names" type="button">Edit names</button></div>
     <div class="duo" id="duo"></div>
+    <div class="nav"><button type="button" id="nav-q" aria-pressed="true">Quests</button><button type="button" id="nav-r" aria-pressed="false">Rewards</button></div>
   </div>
   <div class="whose">
     <button class="who-b her" id="side-her" type="button" aria-pressed="true"></button>
@@ -155,17 +219,25 @@ h1{font-size:21px}
     <p class="note" id="note">Places are names only. Beacons sit on a made-up map, never a real position.</p>
   </div>
 </aside>
+<section id="gal" hidden aria-labelledby="g-title">
+  <div class="gh">
+    <h2 id="g-title"></h2>
+    <div class="gsw"><button type="button" class="him" id="g-him"></button><button type="button" class="her" id="g-her"></button></div>
+    <button class="gx" type="button" id="g-close" aria-label="Back to quests">✕</button>
+  </div>
+  <form id="rform" autocomplete="off">
+    <div><label for="r-title">Reward name</label><input id="r-title" maxlength="40" placeholder="Our first date"></div>
+    <div><label for="r-cost">Unlocks at</label><select id="r-cost"><option value="1">1 ♥</option><option value="3">3 ♥</option><option value="5" selected>5 ♥</option><option value="10">10 ♥</option><option value="15">15 ♥</option><option value="20">20 ♥</option><option value="30">30 ♥</option><option value="50">50 ♥</option></select></div>
+    <div><label for="r-file">Photo</label><input id="r-file" type="file" accept="image/*"></div>
+    <div class="btns"><button class="btn" type="button" id="r-cancel">Cancel</button><button class="btn pri" type="submit">Add</button></div>
+    <p class="hint">Blur only hides the photo on screen. Anyone who can open this page could still find the file, so only add photos you're happy for both of you to have.</p>
+  </form>
+  <div id="grid"></div>
+</section>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":0,"people":{"her":"Jiayi","him":"Arief"},"quests":[
-{"id":"q1","by":"her","title":"Bring her coffee","note":"Iced americano please. I'm so sleepy","place":"Pavilion Bukit Jalil","icon":"coffee","hearts":2,"done":false,"isNew":false},
-{"id":"q2","by":"her","title":"Pick up her parcel","note":"It's the big pink box. Pleaseeeee","place":"Sunway Pyramid","icon":"bag","hearts":1,"done":false,"isNew":true},
-{"id":"q3","by":"her","title":"Build furniture","note":"This apartment isn't going to furnish itself","place":"Home base","icon":"home","hearts":3,"done":false,"isNew":false},
-{"id":"q4","by":"her","title":"I want bubble tea","note":"Brown sugar, less ice, right NOW","place":"Mid Valley Megamall","icon":"gift","hearts":1,"done":true,"isNew":false},
-{"id":"q5","by":"him","title":"Cheer him on at futsal","note":"Bring the loud voice. Snacks optional","place":"Bukit Jalil","icon":"heart","hearts":2,"done":false,"isNew":true},
-{"id":"q6","by":"him","title":"Nasi lemak run","note":"Extra sambal, he's been good","place":"Kampung Baru","icon":"food","hearts":1,"done":false,"isNew":false},
-{"id":"q7","by":"him","title":"Pick a movie for tonight","note":"No horror this time","place":"Home base","icon":"car","hearts":1,"done":true,"isNew":false}
-]}</script>
+<script id="data" type="application/json">{"savedAt":1796806539575,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"q1","by":"her","title":"Bring her coffee","note":"Iced americano please. I'm so sleepy","place":"Pavilion Bukit Jalil","icon":"coffee","hearts":2,"done":true,"isNew":false,"doneAt":1796806539575},{"id":"q2","by":"her","title":"Pick up her parcel","note":"It's the big pink box. Pleaseeeee","place":"Sunway Pyramid","icon":"bag","hearts":1,"done":false,"isNew":true},{"id":"q3","by":"her","title":"Build furniture","note":"This apartment isn't going to furnish itself","place":"Home base","icon":"home","hearts":3,"done":false,"isNew":false},{"id":"q4","by":"her","title":"I want bubble tea","note":"Brown sugar, less ice, right NOW","place":"Mid Valley Megamall","icon":"gift","hearts":1,"done":true,"isNew":false},{"id":"q5","by":"him","title":"Cheer him on at futsal","note":"Bring the loud voice. Snacks optional","place":"Bukit Jalil","icon":"heart","hearts":2,"done":false,"isNew":false},{"id":"q6","by":"him","title":"Nasi lemak run","note":"Extra sambal, he's been good","place":"Kampung Baru","icon":"food","hearts":1,"done":false,"isNew":false},{"id":"q7","by":"him","title":"Pick a movie for tonight","note":"No horror this time","place":"Home base","icon":"car","hearts":1,"done":true,"isNew":false}],"rewards":[{"id":"r1","for":"him","title":"Our first date","cost":3,"src":""},{"id":"r2","for":"him","title":"Jiayi in her favourite dress","cost":5,"src":""},{"id":"r3","for":"him","title":"Morning selfie, just for you","cost":10,"src":""},{"id":"r4","for":"him","title":"Beach day, never posted","cost":20,"src":""},{"id":"r5","for":"her","title":"Arief's baby photo","cost":1,"src":""},{"id":"r6","for":"her","title":"Him in the suit","cost":5,"src":""},{"id":"r7","for":"her","title":"The gym mirror pic","cost":12,"src":""}]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -194,10 +266,11 @@ try {
 } catch (e) {}
 if (!state.people) { state.people = {her:'Jiayi', him:'Arief'}; delete state.from; delete state.to; }
 for (const q of state.quests) if (q.by !== 'him') q.by = 'her';
+if (!Array.isArray(state.rewards)) state.rewards = [];
 const other = k => k === 'her' ? 'him' : 'her';
 const nm = k => state.people[k] || (k === 'her' ? 'Her' : 'Him');
 
-let side = 'her', tab = 'active', sel = null, editing = null, artifact = null, readOnly = false, timer = 0;
+let view = 'quests', gfor = 'him', rform = false, assets = null, side = 'her', tab = 'active', sel = null, editing = null, artifact = null, readOnly = false, timer = 0;
 
 /* ---------- holographic city ---------- */
 function drawCity() {
@@ -265,6 +338,9 @@ function render() {
     b.innerHTML = `<b>${esc(nm(k))}'s quests</b><span>${open} open for ${esc(nm(other(k)))}</span>`;
   }
   $('new').textContent = `+ New quest for ${nm(other(side))}`;
+  $('nav-q').setAttribute('aria-pressed', view === 'quests');
+  $('nav-r').setAttribute('aria-pressed', view === 'rewards');
+  renderGallery();
   $('tab-active').textContent = `Active ${active().length}`;
   $('tab-done').textContent = `Cleared ${done().length}`;
   $('tab-active').setAttribute('aria-selected', tab === 'active');
@@ -315,6 +391,65 @@ function renderCard() {
   x = Math.max(392, x);
   y = Math.min(Math.max(16, y), H - ch - 16);
   c.style.left = x + 'px'; c.style.top = y + 'px';
+}
+
+/* ---------- rewards ---------- */
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>';
+function art(r) {
+  let h = 7; for (const c of r.id + r.title) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const a = r.for === 'him' ? 190 + h % 60 : 300 + h % 60;
+  return `<span class="art" style="background:radial-gradient(circle at ${30 + h % 40}% ${25 + h % 20}%,hsl(${(a + 40) % 360} 95% 75%) 0 9%,transparent 10%),radial-gradient(120% 60% at 50% 100%,hsl(${a} 60% 22%) 0 45%,transparent 46%),linear-gradient(180deg,hsl(${(a + 20) % 360} 80% 60%),hsl(${(a + 330) % 360} 70% 35%))"></span>`;
+}
+const pic = r => r.src && (/^\/_blob\//.test(r.src) || /^data:image\//.test(r.src) || /^https:\/\//.test(r.src)) ? `<img src="${esc(r.src)}" alt="" loading="lazy">` : art(r);
+function renderGallery() {
+  $('gal').hidden = view !== 'rewards';
+  if (view !== 'rewards') return;
+  const t = earned(gfor), list = state.rewards.filter(r => r.for === gfor).sort((a, b) => a.cost - b.cost);
+  const open = list.filter(r => t >= r.cost).length;
+  $('g-title').innerHTML = `Rewards for ${esc(nm(gfor))}<small>${t} ♥ earned · ${open} of ${list.length} unlocked · photos from ${esc(nm(other(gfor)))}</small>`;
+  for (const k of ['him', 'her']) { $('g-' + k).textContent = nm(k); $('g-' + k).setAttribute('aria-pressed', gfor === k); }
+  $('rform').classList.toggle('on', rform);
+  $('grid').innerHTML = list.map(r => {
+    const ok = t >= r.cost, need = r.cost - t;
+    return `<article class="rw ${r.for}${ok ? '' : ' locked'}" data-id="${esc(r.id)}">
+      <button class="ph" type="button" data-act="view" ${ok ? '' : 'tabindex="-1" aria-disabled="true"'} aria-label="${ok ? 'Open ' + esc(r.title) : 'Locked'}">
+        ${pic(r)}
+        ${ok ? '<span class="opened">Unlocked</span>' : `<span class="lockv"><span class="lk">${LOCK}</span><b>${esc(r.cost)} ♥</b><span>${need} more ♥ to unlock</span></span>`}
+      </button>
+      <div class="rb">
+        <div class="rt">${ok ? esc(r.title) : 'Exclusive photo'}</div>
+        <div class="rm"><span>${ok ? (r.src ? 'Tap to view' : 'No photo yet') : esc(r.title)}</span><span class="cost">${esc(r.cost)} ♥</span></div>
+        <div class="pbar"><i style="width:${Math.min(100, t / r.cost * 100)}%"></i></div>
+        <div class="ra"><label>${r.src ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-act="photo"></label><button type="button" data-act="del">Remove</button></div>
+      </div>
+    </article>`;
+  }).join('') + `<button class="add" type="button" id="r-add"><b>+</b>Add a reward for ${esc(nm(gfor))}</button>`;
+}
+async function toImage(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  if (assets) {
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.86));
+    const up = await assets.upload(blob);
+    return up.url || ('/_blob/' + up.id);
+  }
+  /* no upload store in this view: keep a smaller copy inside the page */
+  const k2 = Math.min(1, 700 / Math.max(c.width, c.height));
+  const d = document.createElement('canvas'); d.width = Math.round(c.width * k2); d.height = Math.round(c.height * k2);
+  d.getContext('2d').drawImage(c, 0, 0, d.width, d.height);
+  return d.toDataURL('image/jpeg', 0.8);
+}
+function setView(v) {
+  view = v; rform = false;
+  if (v === 'rewards') { sel = null; if (location.hash !== '#rewards') location.hash = 'rewards'; }
+  else if (location.hash === '#rewards') history.replaceState(null, '', location.pathname + location.search);
+  render();
+}
+function lightbox(r) {
+  $('lb-f').innerHTML = `${r.src ? pic(r) : art(r)}<figcaption>${esc(r.title)}</figcaption>`;
+  $('lb').hidden = false; $('lb-x').focus();
 }
 
 /* ---------- form ---------- */
@@ -416,14 +551,50 @@ $('form').addEventListener('submit', e => {
   } else Object.assign(state.quests.find(q => q.id === editing), data);
   save(); closeForm(); render();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (editing) closeForm(); else { sel = null; render(); } } });
+$('nav-q').addEventListener('click', () => setView('quests'));
+$('nav-r').addEventListener('click', () => setView('rewards'));
+$('g-close').addEventListener('click', () => setView('quests'));
+for (const k of ['him', 'her']) $('g-' + k).addEventListener('click', () => { gfor = k; rform = false; render(); });
+window.addEventListener('hashchange', () => { const v = location.hash === '#rewards' ? 'rewards' : 'quests'; if (v !== view) { view = v; render(); } });
+$('lb-x').addEventListener('click', () => { $('lb').hidden = true; });
+$('lb').addEventListener('click', e => { if (e.target.id === 'lb') $('lb').hidden = true; });
+$('r-cancel').addEventListener('click', () => { rform = false; render(); });
+$('grid').addEventListener('click', e => {
+  if (e.target.closest('#r-add')) { rform = true; render(); $('r-title').focus(); return; }
+  const card = e.target.closest('.rw'); if (!card) return;
+  const r = state.rewards.find(x => x.id === card.dataset.id); if (!r) return;
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'view' && earned(r.for) >= r.cost) lightbox(r);
+  if (a.dataset.act === 'del') {
+    if (a.dataset.sure) { state.rewards = state.rewards.filter(x => x !== r); save(); render(); }
+    else { a.dataset.sure = '1'; a.textContent = 'Tap to confirm'; }
+  }
+});
+$('grid').addEventListener('change', async e => {
+  const inp = e.target.closest('input[data-act=photo]'); if (!inp || !inp.files[0]) return;
+  const r = state.rewards.find(x => x.id === inp.closest('.rw').dataset.id); if (!r) return;
+  toast('Uploading…');
+  try { r.src = await toImage(inp.files[0]); save(); render(); toast('Photo saved'); }
+  catch (err) { toast('Could not read that photo'); }
+});
+$('rform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = $('r-title').value.trim(); if (!title) { $('r-title').focus(); return; }
+  const r = {id: 'r' + Date.now().toString(36), for: gfor, title, cost: +$('r-cost').value, src: ''};
+  const f = $('r-file').files[0];
+  if (f) { toast('Uploading…'); try { r.src = await toImage(f); } catch (err) { toast('Could not read that photo'); return; } }
+  state.rewards.push(r); rform = false; $('rform').reset(); save(); render(); toast('Reward added');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').hidden) { $('lb').hidden = true; return; } if (e.key === 'Escape' && view === 'rewards') { setView('quests'); return; } if (e.key === 'Escape') { if (editing) closeForm(); else { sel = null; render(); } } });
 const ro = new ResizeObserver(() => render());
 ro.observe(document.body);
 
 drawCity();
-sel = (active()[0] || {}).id || null;
+if (location.hash === '#rewards') view = 'rewards';
+sel = view === 'quests' ? (active()[0] || {}).id || null : null;
 render();
 if (window.claude && window.claude.use) window.claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
+if (window.claude && window.claude.use) window.claude.use('assets').then(a => { assets = a; }).catch(() => {});
 }
 </script>
 </body>
