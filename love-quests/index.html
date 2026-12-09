@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched, and shows each partner's safe house as a home-base marker. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched, and shows each partner's safe house as a home-base marker, and counts down to birthdays and the anniversary. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
@@ -56,6 +56,16 @@ button,input,textarea,select{font:inherit;color:inherit}
 #side{position:fixed;left:16px;top:16px;bottom:16px;width:360px;display:flex;flex-direction:column;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));box-shadow:inset 0 0 40px rgba(99,242,255,.06);z-index:5}
 .hd{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
 h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
+.next{--c:var(--gold);display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:7px 10px;min-height:40px;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--ink);cursor:pointer;text-align:left;font-size:14px}
+.next[hidden]{display:none}
+.next.her{--c:var(--pink)}
+.next.him{--c:var(--holo)}
+.next i{font-size:20px;color:var(--c);flex:none}
+.next b{font-weight:600}
+.next .when{margin-left:auto;color:var(--c);font-weight:600;white-space:nowrap}
+.next:focus-visible{outline:2px solid var(--c)}
+.md{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px}
+.prof.us legend{color:var(--gold)}
 .link{background:none;border:0;color:var(--holo);cursor:pointer;padding:6px 0;font-size:14px}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:16px 22px 0}
 .meter{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-align:left;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);cursor:pointer}
@@ -265,6 +275,7 @@ h1{font-size:21px}
 <aside id="side" aria-label="Quest log">
   <div class="hd">
     <h1>Love quests</h1>
+    <button class="next" id="next" type="button" hidden></button>
   </div>
   <div class="whose">
     <button class="who-b her" id="side-her" type="button" aria-pressed="true"></button>
@@ -290,10 +301,18 @@ h1{font-size:21px}
     <fieldset class="prof her"><legend>Girlfriend</legend>
       <label for="n-from">Name</label><input id="n-from" maxlength="20">
       <label for="h-her">Safe house</label><input id="h-her" maxlength="30" placeholder="Area, e.g. a suburb">
+      <label for="b-her-d">Birthday</label>
+      <div class="md"><select id="b-her-d" aria-label="Birthday day"></select><select id="b-her-m" aria-label="Birthday month"></select></div>
     </fieldset>
     <fieldset class="prof him"><legend>Boyfriend</legend>
       <label for="n-to">Name</label><input id="n-to" maxlength="20">
       <label for="h-him">Safe house</label><input id="h-him" maxlength="30" placeholder="Area, e.g. a suburb">
+      <label for="b-him-d">Birthday</label>
+      <div class="md"><select id="b-him-d" aria-label="Birthday day"></select><select id="b-him-m" aria-label="Birthday month"></select></div>
+    </fieldset>
+    <fieldset class="prof us"><legend>Together</legend>
+      <label for="b-us-d">Anniversary</label>
+      <div class="md"><select id="b-us-d" aria-label="Anniversary day"></select><select id="b-us-m" aria-label="Anniversary month"></select></div>
     </fieldset>
     <p class="hint">Only used to place the safe-house marker roughly on the map. The area is never shown there. Area names only, never a street or unit number.</p>
     <div class="btns"><button class="btn" type="button" id="s-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>
@@ -318,7 +337,7 @@ h1{font-size:21px}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":1796807412881,"people":{"her":"Jiayi","him":"Arief"},"homes":{"her":"Kepong","him":"Cyberjaya"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
+<script id="data" type="application/json">{"savedAt":1796807412881,"people":{"her":"Jiayi","him":"Arief"},"homes":{"her":"Kepong","him":"Cyberjaya"},"days":{"her":"01-16","him":"12-13","us":"01-24"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -358,6 +377,20 @@ try {
 } catch (e) {}
 if (!state.people) { state.people = {her:'Jiayi', him:'Arief'}; delete state.from; delete state.to; }
 if (!state.homes) state.homes = {her: 'Kepong', him: 'Cyberjaya'};
+if (!state.days) state.days = {her: '01-16', him: '12-13', us: '01-24'};
+/* special days are month-day only, so they repeat every year */
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function nextDay(md) {
+  const m = /^(\d{2})-(\d{2})$/.exec(md || ''); if (!m) return null;
+  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  let d = new Date(n.getFullYear(), m[1] - 1, +m[2]); if (d < today) d = new Date(n.getFullYear() + 1, m[1] - 1, +m[2]);
+  return {d, days: Math.round((d - today) / 864e5)};
+}
+function specials() {
+  return [['her', 'cake', `${nm('her')}'s birthday`], ['him', 'cake', `${nm('him')}'s birthday`], ['us', 'heart', 'Our anniversary']]
+    .map(([k, icon, label]) => ({k, icon, label, n: nextDay(state.days[k])})).filter(x => x.n).sort((a, b) => a.n.days - b.n.days);
+}
+let nextIdx = 0;
 for (const q of state.quests) if (q.by !== 'him' && q.by !== 'us') q.by = 'her';
 if (!Array.isArray(state.rewards)) state.rewards = [];
 for (const q of state.quests) q.icon = icn(q.icon);
@@ -505,7 +538,16 @@ const done = () => mine().filter(q => q.done);
 /* hearts are earned by clearing the other's quests; quests together give both the hearts */
 const earned = k => state.quests.filter(q => q.done && (q.by === other(k) || q.by === 'us')).reduce((n, q) => n + (+q.hearts || 1), 0);
 
+function renderNext() {
+  const list = specials(), b = $('next');
+  b.hidden = !list.length; if (!list.length) return;
+  const x = list[nextIdx % list.length], d = x.n.d, rel = x.n.days === 0 ? 'today!' : x.n.days === 1 ? 'tomorrow' : `in ${x.n.days} days`;
+  b.className = 'next ' + x.k;
+  b.innerHTML = `<i class="ph ph-${x.icon}" aria-hidden="true"></i><span><b>${esc(x.label)}</b> · ${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</span><span class="when">${rel}</span>`;
+  b.setAttribute('aria-label', `${x.label}, ${d.getDate()} ${MONTHS[d.getMonth()]}, ${rel}. Tap for the next special day`);
+}
 function render() {
+  renderNext();
   for (const k of ['her', 'him', 'us']) {
     const b = $('side-' + k), open = state.quests.filter(q => q.by === k && !q.done).length;
     b.setAttribute('aria-pressed', side === k);
@@ -694,6 +736,11 @@ function closeForm() { editing = null; $('side').classList.remove('editing'); $(
 function openNames() {
   if (view === 'rewards') setView('quests');
   $('n-from').value = nm('her'); $('n-to').value = nm('him'); $('h-her').value = state.homes.her || ''; $('h-him').value = state.homes.him || '';
+  for (const k of ['her', 'him', 'us']) {
+    const [mm, dd] = (state.days[k] || '').split('-');
+    $(`b-${k}-d`).innerHTML = '<option value="">Day</option>' + Array.from({length: 31}, (_, i) => `<option${+dd === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('');
+    $(`b-${k}-m`).innerHTML = '<option value="">Month</option>' + MONTHS.map((m, i) => `<option value="${i + 1}"${+mm === i + 1 ? ' selected' : ''}>${m}</option>`).join('');
+  }
   $('setm').hidden = false; $('scrim').hidden = false; $('n-from').focus();
 }
 function closeNames() { $('setm').hidden = true; $('scrim').hidden = view !== 'rewards'; $('names').focus();
@@ -731,6 +778,7 @@ $('pins').addEventListener('click', e => { const b = e.target.closest('.pin'); i
 for (const k of ['her', 'him', 'us']) $('side-' + k).addEventListener('click', () => { side = k; tab = 'active'; sel = (active()[0] || {}).id || null; if (editing) closeForm(); render(); });
 $('tab-active').addEventListener('click', () => { tab = 'active'; render(); });
 $('tab-done').addEventListener('click', () => { tab = 'done'; render(); });
+$('next').addEventListener('click', () => { nextIdx++; renderNext(); });
 $('sortb').addEventListener('click', () => { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; try { localStorage.setItem('love-quests-sort', sortDir); } catch (e) {} render(); });
 $('new').addEventListener('click', () => openForm(null));
 $('names').addEventListener('click', openNames);
@@ -778,6 +826,8 @@ $('sform').addEventListener('submit', e => {
   e.preventDefault();
   state.people.her = $('n-from').value.trim() || nm('her'); state.people.him = $('n-to').value.trim() || nm('him');
   state.homes = {her: $('h-her').value.trim(), him: $('h-him').value.trim()};
+  for (const k of ['her', 'him', 'us']) { const d = $(`b-${k}-d`).value, m = $(`b-${k}-m`).value; state.days[k] = d && m ? `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : ''; }
+  nextIdx = 0;
   save(); closeNames(); render(); toast('Saved');
 });
 $('scrim').addEventListener('click', () => { if (!$('setm').hidden) closeNames(); else setView('quests'); });
