@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched, and shows each partner's safe house as a home-base marker labelled with an area name. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
@@ -36,6 +36,11 @@ button,input,textarea,select{font:inherit;color:inherit}
 .pin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:pointer;width:52px;height:64px}
 .pin svg{width:52px;height:64px;filter:drop-shadow(0 0 8px rgba(99,242,255,.55))}
 .pin.done{opacity:.45}
+.base{--c:var(--pink);position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;pointer-events:none}
+.base.him{--c:var(--holo)}
+.base .hex{width:54px;height:54px;display:grid;place-items:center;font-size:26px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,#0b1230);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);box-shadow:inset 0 0 0 2px var(--c);filter:drop-shadow(0 0 10px var(--c))}
+.base .btag{text-align:center;font-size:12px;line-height:1.25;color:var(--ink);background:rgba(6,9,20,.8);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);padding:3px 8px;white-space:nowrap}
+.base .btag b{display:block;font:700 11px Orbitron;color:var(--c)}
 .pin.sel svg{filter:drop-shadow(0 0 16px var(--c))}
 .pin{--c:var(--pink)}
 .pin.him{--c:var(--holo)}
@@ -141,6 +146,10 @@ input::placeholder,textarea::placeholder{color:rgba(138,163,199,.5);font-style:i
 #scrim{position:fixed;inset:0;z-index:19;background:rgba(3,5,12,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #scrim[hidden],#setm[hidden]{display:none}
 #setm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));z-index:20;padding:22px;background:rgba(6,9,22,.96);border:1px solid var(--line);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.prof{border:1px solid var(--line);margin:14px 0 0;padding:4px 14px 14px}
+.prof legend{font:800 13px Orbitron;padding:0 6px;color:var(--pink)}
+.prof.him legend{color:var(--holo)}
+#setm{max-height:calc(100vh - 32px);overflow:auto}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 .mh h2,.gh h2{display:flex;align-items:center;gap:10px}
 .mh h2{font:800 22px Orbitron;margin:0}
@@ -269,8 +278,15 @@ h1{font-size:21px}
 <section id="setm" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="s-title">
   <form id="sform" autocomplete="off">
     <div class="mh"><h2 id="s-title"><i class="ph ph-gear-six" aria-hidden="true"></i>Settings</h2><button class="gx" type="button" id="s-close" aria-label="Close settings">✕</button></div>
-    <label for="n-from">Girlfriend</label><input id="n-from" maxlength="20">
-    <label for="n-to">Boyfriend</label><input id="n-to" maxlength="20">
+    <fieldset class="prof her"><legend>Girlfriend</legend>
+      <label for="n-from">Name</label><input id="n-from" maxlength="20">
+      <label for="h-her">Safe house</label><input id="h-her" maxlength="30" placeholder="Area name only, e.g. a suburb">
+    </fieldset>
+    <fieldset class="prof him"><legend>Boyfriend</legend>
+      <label for="n-to">Name</label><input id="n-to" maxlength="20">
+      <label for="h-him">Safe house</label><input id="h-him" maxlength="30" placeholder="Area name only, e.g. a suburb">
+    </fieldset>
+    <p class="hint">Safe houses show on the map as an area name only, at a made-up spot. Never add a street or unit number.</p>
     <div class="btns"><button class="btn" type="button" id="s-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>
   </form>
 </section>
@@ -293,7 +309,7 @@ h1{font-size:21px}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":1796807412881,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
+<script id="data" type="application/json">{"savedAt":1796807412881,"people":{"her":"Jiayi","him":"Arief"},"homes":{"her":"Kepong","him":"Cyberjaya"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -332,6 +348,7 @@ try {
   if (ls && ls.savedAt > state.savedAt) state = ls;
 } catch (e) {}
 if (!state.people) { state.people = {her:'Jiayi', him:'Arief'}; delete state.from; delete state.to; }
+if (!state.homes) state.homes = {her: 'Kepong', him: 'Cyberjaya'};
 for (const q of state.quests) if (q.by !== 'him' && q.by !== 'us') q.by = 'her';
 if (!Array.isArray(state.rewards)) state.rewards = [];
 for (const q of state.quests) q.icon = icn(q.icon);
@@ -384,12 +401,18 @@ let LAY = {};
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 function layout() {
   const W = innerWidth, H = innerHeight, phone = W <= 700;
-  const Rg = phone ? {x0: 10, x1: 80, y0: 12, y1: 38} : {x0: 36, x1: 93, y0: 14, y1: 86};
-  const minD = phone ? 74 : 120, px = p => [p.x / 100 * W, p.y / 100 * H];
+  const Rg = phone ? {x0: 10, x1: 74, y0: 12, y1: 38} : {x0: 36, x1: 93, y0: 14, y1: 86};
+  const minD = phone ? 86 : 120, px = p => [p.x / 100 * W, p.y / 100 * H];
   const dist = (a, b) => { const [ax, ay] = px(a), [bx, by] = px(b); return Math.hypot(ax - bx, ay - by); };
   const clampR = p => ({x: Math.min(Rg.x1, Math.max(Rg.x0, p.x)), y: Math.min(Rg.y1, Math.max(Rg.y0, p.y))});
   const qs = [...state.quests].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || a.id.localeCompare(b.id));
+  const capH = (id, p) => phone && id.startsWith('home-') ? {x: Math.min(p.x, 66), y: p.y} : p;
   const out = {}, seen = {};
+  for (const k of ['her', 'him']) {
+    const h = (state.homes[k] || '').trim(); if (!h) continue;
+    const key = h.toLowerCase(), n = seen[key] = (seen[key] || 0) + 1, base = hashPos(key, Rg);
+    out['home-' + k] = capH('home-' + k, n === 1 ? base : clampR({x: base.x + 6, y: base.y + 6}));
+  }
   for (const q of qs.filter(q => q.place)) {
     const key = q.place.trim().toLowerCase(), base = hashPos(key, Rg), n = seen[key] = (seen[key] || 0) + 1;
     out[q.id] = n === 1 ? base : clampR({x: base.x + Math.cos(n * 2.4) * 4, y: base.y + Math.sin(n * 2.4) * 6});
@@ -411,8 +434,8 @@ function layout() {
       const a = out[ids[i]], b = out[ids[j]], d = dist(a, b);
       if (d >= minD) continue;
       const [ax, ay] = px(a), [bx, by] = px(b), ang = d < 0.01 ? i + j : Math.atan2(by - ay, bx - ax), push = (minD - d) / 2;
-      out[ids[i]] = clampR({x: a.x - Math.cos(ang) * push / W * 100, y: a.y - Math.sin(ang) * push / H * 100});
-      out[ids[j]] = clampR({x: b.x + Math.cos(ang) * push / W * 100, y: b.y + Math.sin(ang) * push / H * 100});
+      out[ids[i]] = capH(ids[i], clampR({x: a.x - Math.cos(ang) * push / W * 100, y: a.y - Math.sin(ang) * push / H * 100}));
+      out[ids[j]] = capH(ids[j], clampR({x: b.x + Math.cos(ang) * push / W * 100, y: b.y + Math.sin(ang) * push / H * 100}));
     }
   }
   LAY = out;
@@ -445,7 +468,7 @@ function clampCam() {
 function applyCam() {
   clampCam();
   $('world').style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
-  for (const b of $('pins').children) { const q = state.quests.find(x => x.id === b.dataset.id); if (!q) continue; const p = toScreen(pos(q)); b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; }
+  for (const b of $('pins').children) { const L = LAY[b.dataset.id]; if (!L) continue; const p = toScreen(L); b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; }
   $('z-val').textContent = Math.round(cam.s * 100) + '%';
   placeCard();
 }
@@ -493,6 +516,11 @@ function render() {
       <i class="ph ph-${icn(q.icon)} pin-i" aria-hidden="true"></i>
       <span class="tag">${esc(q.place || fmtWhen(q.when, true) || q.title)}</span>
     </button>`;
+  }).join('') + ['her', 'him'].filter(k => LAY['home-' + k]).map(k => {
+    const p = toScreen(LAY['home-' + k]);
+    return `<div class="base ${k}" data-id="home-${k}" style="left:${p.x}px;top:${p.y}px" role="img" aria-label="${esc(nm(k))}'s safe house, ${esc(state.homes[k])}">
+      <span class="hex"><i class="ph ph-house-line" aria-hidden="true"></i></span>
+      <span class="btag"><b>${esc(nm(k))}'s safe house</b>${esc(state.homes[k])}</span></div>`;
   }).join('');
   renderCard();
 }
@@ -603,7 +631,7 @@ function openForm(q) {
   const [th, tm] = vt ? vt.split(':').map(Number) : [null, 0];
   const h12 = th == null ? '' : th % 12 || 12, ap = th != null && th >= 12 ? 'PM' : 'AM';
   const mins = Array.from({length: 12}, (_, i) => i * 5); if (!mins.includes(tm)) mins.push(tm); mins.sort((a, b) => a - b);
-  const places = [...new Set(state.quests.map(x => x.place).filter(Boolean))];
+  const places = [...new Set([state.homes.her, state.homes.him, ...state.quests.map(x => x.place)].filter(Boolean))];
   $('form').innerHTML = `
     <label for="f-title">Quest</label>
     <input id="f-title" maxlength="60" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring him a teh tarik' : side === 'him' ? 'Bring her coffee' : 'Movie night'}">
@@ -641,7 +669,7 @@ function closeForm() { editing = null; $('side').classList.remove('editing'); $(
 
 function openNames() {
   if (view === 'rewards') setView('quests');
-  $('n-from').value = nm('her'); $('n-to').value = nm('him');
+  $('n-from').value = nm('her'); $('n-to').value = nm('him'); $('h-her').value = state.homes.her || ''; $('h-him').value = state.homes.him || '';
   $('setm').hidden = false; $('scrim').hidden = false; $('n-from').focus();
 }
 function closeNames() { $('setm').hidden = true; $('scrim').hidden = view !== 'rewards'; $('names').focus();
@@ -724,6 +752,7 @@ $('s-cancel').addEventListener('click', closeNames);
 $('sform').addEventListener('submit', e => {
   e.preventDefault();
   state.people.her = $('n-from').value.trim() || nm('her'); state.people.him = $('n-to').value.trim() || nm('him');
+  state.homes = {her: $('h-her').value.trim(), him: $('h-him').value.trim()};
   save(); closeNames(); render(); toast('Saved');
 });
 $('scrim').addEventListener('click', () => { if (!$('setm').hidden) closeNames(); else setView('quests'); });
