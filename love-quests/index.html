@@ -162,7 +162,7 @@ input::placeholder,textarea::placeholder{color:rgba(138,163,199,.5);font-style:i
 #card .cx{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;font-size:16px}
 #card .cx:hover{border-color:var(--c)}
 #card .cx:focus-visible{outline:2px solid var(--c)}
-.chip{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--c);color:#160611;font:800 18px Orbitron}
+.chip{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--c);color:#160611;font-size:22px}
 .ct{font:800 19px/1.1 Orbitron;text-transform:uppercase;overflow-wrap:anywhere}
 .badge{display:inline-block;margin-bottom:10px;background:var(--c);color:#160611;font:800 11px Orbitron;padding:3px 8px}
 .ap{margin-top:10px;font-size:15px}
@@ -615,7 +615,7 @@ function renderCard() {
   c.innerHTML = `
     <button class="gx cx" type="button" data-act="close" aria-label="Close card">✕</button>
     ${q.isNew && !q.done ? '<span class="badge">New quest</span>' : ''}
-    <div class="ch"><span class="chip">${q.by === 'us' ? '♥' : esc(nm(q.by)[0].toUpperCase())}</span><div class="ct">${esc(q.title)}</div></div>
+    <div class="ch"><span class="chip"><i class="ph ph-${icn(q.icon)}" aria-hidden="true"></i></span><div class="ct">${esc(q.title)}</div></div>
     <div class="ap">${q.by === 'us' ? `<b>+${esc(q.hearts)}♥ each</b> for ${esc(nm('her'))} and ${esc(nm('him'))}` : `<b>+${esc(q.hearts)}♥</b> ${esc(nm(q.by))} will appreciate this`}</div>
     ${q.note ? `<p class="cn">${esc(q.note)}</p>` : ''}
     ${q.when ? `<div class="cl">${CAL}<span>${esc(fmtWhen(q.when))}<span class="rel">${q.done ? '' : esc(relWhen(q.when))}</span></span></div>` : ''}
