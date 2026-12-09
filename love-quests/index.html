@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
@@ -21,9 +21,18 @@ html,body{height:100%;margin:0}
 body{background:var(--void);color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
 #map{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 65% 40%,#0f1f44 0%,#070b1c 60%,#04060f 100%)}
-#map>svg{position:absolute;inset:0;width:100%;height:100%}
-#map::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(99,242,255,.035) 0 1px,transparent 1px 4px)}
-#pins{position:absolute;inset:0}
+#map{touch-action:none;cursor:grab}
+#map.drag{cursor:grabbing}
+#world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#world>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#zoom{position:fixed;right:16px;bottom:16px;z-index:5;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--holo);cursor:pointer;font-size:20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#zoom button:hover{border-color:var(--holo)}
+#zoom button:focus-visible{outline:2px solid var(--pink)}
+#zoom output{display:block;text-align:center;font:600 12px "Exo 2";color:var(--dim)}
+#map::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(99,242,255,.035) 0 1px,transparent 1px 4px),radial-gradient(120% 100% at 62% 45%,transparent 55%,rgba(4,6,15,.75) 100%)}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{pointer-events:auto}
 .pin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:pointer;width:52px;height:64px}
 .pin svg{width:52px;height:64px;filter:drop-shadow(0 0 8px rgba(99,242,255,.55))}
 .pin.done{opacity:.45}
@@ -190,7 +199,9 @@ textarea{min-height:70px;resize:vertical}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.ping{animation:none;transform:scale(1);opacity:.6}#toast{transition:none}}
 @media(max-width:700px){
-#side{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:60vh}
+#zoom{bottom:auto;top:12px;right:12px}
+body.cardopen #zoom{display:none}
+#side{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:54vh}
 .hd{padding:14px 16px 10px}
 h1{font-size:21px}
 .big{font-size:26px}
@@ -205,9 +216,15 @@ h1{font-size:21px}
 </head>
 <body>
 <div id="map" aria-hidden="false">
-  <svg id="city" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div id="world"><svg id="city" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
   <div id="pins"></div>
   <article id="card" hidden aria-live="polite"></article>
+</div>
+<div id="zoom" aria-label="Map zoom">
+  <button type="button" id="z-in" aria-label="Zoom in"><i class="ph ph-plus" aria-hidden="true"></i></button>
+  <button type="button" id="z-out" aria-label="Zoom out"><i class="ph ph-minus" aria-hidden="true"></i></button>
+  <button type="button" id="z-fit" aria-label="Reset map"><i class="ph ph-arrows-in-simple" aria-hidden="true"></i></button>
+  <output id="z-val">100%</output>
 </div>
 
 <aside id="side" aria-label="Quest log">
@@ -251,7 +268,7 @@ h1{font-size:21px}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":1796807100000,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
+<script id="data" type="application/json">{"savedAt":1796807412881,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -324,19 +341,65 @@ function drawCity() {
     <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(99,242,255,.05)"/></pattern>
     <radialGradient id="fade" cx="60%" cy="45%" r="70%"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#04060f" stop-opacity=".85"/></radialGradient>
   </defs>
-  <rect width="1600" height="1000" fill="url(#g)"/>
+  <rect x="-1600" y="-1200" width="4800" height="3400" fill="url(#g)"/>
   <g transform="rotate(-28 800 500)">${blocks}${tall}</g>
-  <path d="M-50 780 C 300 700, 420 860, 720 760 S 1150 560, 1650 640" fill="none" stroke="#0a3a5c" stroke-width="46"/>
-  <path d="M-50 780 C 300 700, 420 860, 720 760 S 1150 560, 1650 640" fill="none" stroke="rgba(99,242,255,.55)" stroke-width="2" stroke-dasharray="2 8"/>
-  <path d="M120 -20 C 420 260, 900 300, 1700 180" fill="none" stroke="rgba(255,226,140,.55)" stroke-width="5"/>
-  <path d="M1080 -20 C 980 360, 1180 640, 1020 1020" fill="none" stroke="rgba(255,226,140,.45)" stroke-width="4"/>
+  <path d="M-1400 900 C -900 760, -400 880, -50 780 C 300 700, 420 860, 720 760 S 1150 560, 1650 640 S 2400 700, 3000 560" fill="none" stroke="#0a3a5c" stroke-width="46"/>
+  <path d="M-1400 900 C -900 760, -400 880, -50 780 C 300 700, 420 860, 720 760 S 1150 560, 1650 640 S 2400 700, 3000 560" fill="none" stroke="rgba(99,242,255,.55)" stroke-width="2" stroke-dasharray="2 8"/>
+  <path d="M-1300 -500 C -500 -400, -200 -300, 120 -20 C 420 260, 900 300, 1700 180 S 2600 100, 3000 300" fill="none" stroke="rgba(255,226,140,.55)" stroke-width="5"/>
+  <path d="M1180 -1200 C 1000 -600, 1100 -300, 1080 -20 C 980 360, 1180 640, 1020 1020 S 900 1800, 1100 2200" fill="none" stroke="rgba(255,226,140,.45)" stroke-width="4"/>
   <circle cx="1000" cy="480" r="300" fill="none" stroke="rgba(99,242,255,.12)" stroke-dasharray="4 10"/>
   <circle cx="1000" cy="480" r="160" fill="none" stroke="rgba(99,242,255,.1)"/>
-  <rect width="1600" height="1000" fill="url(#fade)"/>`;
+`;
 }
 
-/* ---------- beacon positions: hashed from the place name, purely decorative ---------- */
+/* ---------- beacon positions: purely decorative, never a real location ----------
+   A place name always hashes to the same spot; quests without one take evenly spread
+   slots from a low-discrepancy sequence, then every beacon is nudged apart. */
+let LAY = {};
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+function layout() {
+  const W = innerWidth, H = innerHeight, phone = W <= 700;
+  const Rg = phone ? {x0: 10, x1: 80, y0: 12, y1: 38} : {x0: 36, x1: 93, y0: 14, y1: 86};
+  const minD = phone ? 74 : 120, px = p => [p.x / 100 * W, p.y / 100 * H];
+  const dist = (a, b) => { const [ax, ay] = px(a), [bx, by] = px(b); return Math.hypot(ax - bx, ay - by); };
+  const clampR = p => ({x: Math.min(Rg.x1, Math.max(Rg.x0, p.x)), y: Math.min(Rg.y1, Math.max(Rg.y0, p.y))});
+  const qs = [...state.quests].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || a.id.localeCompare(b.id));
+  const out = {}, seen = {};
+  for (const q of qs.filter(q => q.place)) {
+    const key = q.place.trim().toLowerCase(), base = hashPos(key, Rg), n = seen[key] = (seen[key] || 0) + 1;
+    out[q.id] = n === 1 ? base : clampR({x: base.x + Math.cos(n * 2.4) * 4, y: base.y + Math.sin(n * 2.4) * 6});
+  }
+  let k = 1;
+  for (const q of qs.filter(q => !q.place)) {
+    let best = null, bestD = -1;
+    for (let t = 0; t < 160; t++, k++) {
+      const c = {x: Rg.x0 + halton(k, 2) * (Rg.x1 - Rg.x0), y: Rg.y0 + halton(k, 3) * (Rg.y1 - Rg.y0)};
+      const d = Math.min(Infinity, ...Object.values(out).map(o => dist(c, o)));
+      if (d > bestD) { best = c; bestD = d; }
+      if (d >= minD * 1.6) break;
+    }
+    out[q.id] = best;
+  }
+  const ids = Object.keys(out);
+  for (let it = 0; it < 40; it++) {
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+      const a = out[ids[i]], b = out[ids[j]], d = dist(a, b);
+      if (d >= minD) continue;
+      const [ax, ay] = px(a), [bx, by] = px(b), ang = d < 0.01 ? i + j : Math.atan2(by - ay, bx - ax), push = (minD - d) / 2;
+      out[ids[i]] = clampR({x: a.x - Math.cos(ang) * push / W * 100, y: a.y - Math.sin(ang) * push / H * 100});
+      out[ids[j]] = clampR({x: b.x + Math.cos(ang) * push / W * 100, y: b.y + Math.sin(ang) * push / H * 100});
+    }
+  }
+  LAY = out;
+}
+function hashPos(str, Rg) {
+  let h = 2166136261;
+  for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const a = (h >>> 0) % 1000 / 1000, b = (h >>> 10) % 1000 / 1000;
+  return {x: Rg.x0 + a * (Rg.x1 - Rg.x0), y: Rg.y0 + b * (Rg.y1 - Rg.y0)};
+}
 function pos(q) {
+  if (LAY[q.id]) return LAY[q.id];
   let h = 2166136261;
   for (const c of (q.place || q.id).toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   const a = (h >>> 0) % 1000 / 1000, b = (h >>> 10) % 1000 / 1000;
@@ -344,6 +407,27 @@ function pos(q) {
   return phone ? {x: 10 + a * 80, y: 12 + b * 26} : {x: 36 + a * 56, y: 16 + b * 70};
 }
 
+/* ---------- camera: drag to pan, wheel or pinch to zoom ---------- */
+const cam = {s: 1, x: 0, y: 0};
+const toScreen = p => ({x: p.x / 100 * innerWidth * cam.s + cam.x, y: p.y / 100 * innerHeight * cam.s + cam.y});
+function clampCam() {
+  const W = innerWidth, H = innerHeight;
+  cam.s = Math.min(4, Math.max(0.5, cam.s));
+  const cx = W / 2 * cam.s + cam.x, cy = H / 2 * cam.s + cam.y, rx = W * 0.75 * cam.s, ry = H * 0.75 * cam.s;
+  cam.x += Math.min(Math.max(cx, W / 2 - rx), W / 2 + rx) - cx;
+  cam.y += Math.min(Math.max(cy, H / 2 - ry), H / 2 + ry) - cy;
+}
+function applyCam() {
+  clampCam();
+  $('world').style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+  for (const b of $('pins').children) { const q = state.quests.find(x => x.id === b.dataset.id); if (!q) continue; const p = toScreen(pos(q)); b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; }
+  $('z-val').textContent = Math.round(cam.s * 100) + '%';
+  placeCard();
+}
+function zoomAt(px, py, f) {
+  const ns = Math.min(4, Math.max(0.5, cam.s * f)), k = ns / cam.s;
+  cam.x = px - (px - cam.x) * k; cam.y = py - (py - cam.y) * k; cam.s = ns; applyCam();
+}
 const byWhen = (a, b) => (a.when || '9999').localeCompare(b.when || '9999');
 const mine = () => state.quests.filter(q => q.by === side).sort(byWhen);
 const active = () => mine().filter(q => !q.done);
@@ -382,10 +466,11 @@ function render() {
       <span class="qh">+${esc(q.hearts)}♥</span>
     </li>`).join('') : `<li class="empty">${tab === 'active' ? (side === 'us' ? 'No quests together yet.' : `No open quests for ${esc(nm(other(side)))}.`) : 'Nothing cleared yet.'}</li>`;
 
+  layout();
   $('pins').innerHTML = state.quests.filter(q => !q.done || q.id === sel).map(q => {
-    const p = pos(q);
+    const p = toScreen(pos(q));
     const col = q.by === 'him' ? '#63f2ff' : q.by === 'us' ? '#ffd36e' : '#ff5fa8';
-    return `<button class="pin ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(q.title)}${q.when ? ', ' + esc(fmtWhen(q.when)) : ''}${q.place ? ' at ' + esc(q.place) : ''}">
+    return `<button class="pin ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}px;top:${p.y}px" aria-label="${esc(q.title)}${q.when ? ', ' + esc(fmtWhen(q.when)) : ''}${q.place ? ' at ' + esc(q.place) : ''}">
       ${q.id === sel ? '<span class="ping"></span>' : ''}
       <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="${q.id === sel ? '#1a1f48' : '#0b1230'}" stroke="${col}" stroke-width="${q.id === sel ? 3.5 : 2.5}"/>
       <path d="M40 4 a4 4 0 0 1 6 5 l-5 5 -5-5 a4 4 0 0 1 4-5z" fill="#ff5fa8"/></svg>
@@ -398,6 +483,7 @@ function render() {
 
 function renderCard() {
   const c = $('card'), q = state.quests.find(x => x.id === sel);
+  document.body.classList.toggle('cardopen', !!q);
   if (!q) { c.hidden = true; return; }
   c.hidden = false;
   c.className = q.by;
@@ -413,10 +499,15 @@ function renderCard() {
       <button class="btn" type="button" data-act="edit">Edit</button>
       <button class="btn" type="button" data-act="close" aria-label="Close card">✕</button>
     </div>`;
-  const p = pos(q), W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight;
+  placeCard();
+}
+function placeCard() {
+  const c = $('card'), q = state.quests.find(x => x.id === sel);
+  if (!q || c.hidden) return;
+  const p = toScreen(pos(q)), W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight;
   if (W <= 700) { c.style.left = '16px'; c.style.top = '16px'; return; }
-  let x = p.x / 100 * W + 36, y = p.y / 100 * H - ch / 2 - 30;
-  if (x + cw > W - 16) x = p.x / 100 * W - cw - 36;
+  let x = p.x + 36, y = p.y - ch / 2 - 30;
+  if (x + cw > W - 16) x = p.x - cw - 36;
   x = Math.max(392, x);
   y = Math.min(Math.max(16, y), H - ch - 16);
   c.style.left = x + 'px'; c.style.top = y + 'px';
@@ -554,7 +645,12 @@ let tt = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
 
 /* ---------- events ---------- */
-function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x => x.id === id); if (q && sel) { side = q.by; tab = q.done ? 'done' : 'active'; } if (q && q.isNew) { q.isNew = false; save(); } render(); }
+function reveal(q) {
+  const p = toScreen(pos(q)), W = innerWidth, H = innerHeight, phone = W <= 700;
+  const x0 = phone ? 30 : 420, x1 = W - 40, y0 = phone ? 290 : 80, y1 = phone ? H * 0.46 - 10 : H - 40;
+  if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) { cam.x += (x0 + x1) / 2 - p.x; cam.y += (y0 + y1) / 2 - p.y; applyCam(); }
+}
+function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x => x.id === id); if (q && sel) { side = q.by; tab = q.done ? 'done' : 'active'; } if (q && q.isNew) { q.isNew = false; save(); } render(); if (q && sel) reveal(q); }
 $('list').addEventListener('click', e => { const li = e.target.closest('.q'); if (li) pick(li.dataset.id); });
 $('list').addEventListener('keydown', e => { const li = e.target.closest('.q'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li.dataset.id); } });
 $('pins').addEventListener('click', e => { const b = e.target.closest('.pin'); if (b) pick(b.dataset.id); });
@@ -639,13 +735,37 @@ $('rform').addEventListener('submit', async e => {
   state.rewards.push(r); rform = false; $('rform').reset(); save(); render(); toast('Reward added');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').hidden) { $('lb').hidden = true; return; } if (e.key === 'Escape' && view === 'rewards') { setView('quests'); return; } if (e.key === 'Escape') { if (editing) closeForm(); else { sel = null; render(); } } });
+{
+  const pts = new Map(); let last = null;
+  const mid = () => { const a = [...pts.values()]; return a.length > 1 ? {x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)} : {x: a[0].x, y: a[0].y, d: 0}; };
+  $('map').addEventListener('pointerdown', e => {
+    if (e.target.closest('.pin,#card')) return;
+    $('map').setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); last = mid(); $('map').classList.add('drag');
+  });
+  $('map').addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    const m = mid();
+    cam.x += m.x - last.x; cam.y += m.y - last.y;
+    if (pts.size > 1 && last.d) { zoomAt(m.x, m.y, m.d / last.d); } else applyCam();
+    last = m;
+  });
+  const up = e => { pts.delete(e.pointerId); last = pts.size ? mid() : null; if (!pts.size) $('map').classList.remove('drag'); };
+  $('map').addEventListener('pointerup', up); $('map').addEventListener('pointercancel', up);
+  $('map').addEventListener('wheel', e => { if (e.target.closest('#card')) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, {passive: false});
+  const centre = () => innerWidth <= 700 ? [innerWidth / 2, innerHeight * 0.22] : [(innerWidth + 376) / 2, innerHeight / 2];
+  $('z-in').addEventListener('click', () => zoomAt(...centre(), 1.4));
+  $('z-out').addEventListener('click', () => zoomAt(...centre(), 1 / 1.4));
+  $('z-fit').addEventListener('click', () => { cam.s = 1; cam.x = 0; cam.y = 0; applyCam(); });
+}
 const ro = new ResizeObserver(() => render());
 ro.observe(document.body);
 
 drawCity();
 if (location.hash === '#rewards') view = 'rewards';
-{ const next = state.quests.filter(q => !q.done).sort(byWhen)[0]; if (next) side = next.by; sel = view === 'quests' && next ? next.id : null; }
+{ const next = state.quests.filter(q => !q.done).sort(byWhen)[0]; if (next) side = next.by; sel = view === 'quests' && next && innerWidth > 700 ? next.id : null; }
 render();
+applyCam();
 if (window.claude && window.claude.use) window.claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
 if (window.claude && window.claude.use) window.claude.use('assets').then(a => { assets = a; }).catch(() => {});
 }
