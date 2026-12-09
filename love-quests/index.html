@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a date and time. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <style>
 /* VOICE everyday, playful and tender, dressed as a starship mission console
    IDEA a holographic HUD mission log: she issues quests, he accepts and clears them for hearts
@@ -72,7 +73,7 @@ h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
 .q.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
 .q:focus-visible{outline:2px solid var(--holo)}
 .ic{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-.ic svg{width:22px;height:22px}
+.ic i{font-size:22px}
 .qt{font:600 14px/1.2 Orbitron;text-transform:uppercase;overflow-wrap:anywhere}
 .qp{font-size:13px;color:var(--dim);margin-top:3px}
 .qh{font:600 14px Orbitron;color:var(--c);white-space:nowrap}
@@ -94,7 +95,14 @@ textarea{min-height:70px;resize:vertical}
 .icons{display:flex;flex-wrap:wrap;gap:6px}
 .icons button{width:44px;height:44px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer}
 .icons button[aria-pressed=true]{border-color:var(--pink);color:var(--pink);background:rgba(255,95,168,.1)}
-.icons svg{width:22px;height:22px}
+.icons i{font-size:22px}
+.icons{max-height:200px;overflow:auto;padding:2px}
+.icons button[hidden]{display:none}
+.isearch{margin-bottom:8px}
+.time3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+.pin-i{position:absolute;left:50%;top:13px;transform:translateX(-50%);font-size:24px;pointer-events:none;color:var(--c)}
+.addloc{background:none;border:0;padding:6px 0 0;color:var(--dim);cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}
+.addloc:hover{color:var(--ink)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .btns{display:flex;gap:8px;margin-top:16px}
 .btn{flex:1;min-height:44px;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
@@ -114,7 +122,7 @@ textarea{min-height:70px;resize:vertical}
 .ap b{color:var(--c)}
 .cn{margin:4px 0 0;font-size:15px}
 .cl{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:var(--holo);display:flex;gap:6px;align-items:center}
-.cl svg{width:15px;height:15px;flex:none}
+.cl i{font-size:17px;flex:none}
 .nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:12px;border:1px solid var(--line)}
 .nav button{min-height:40px;background:transparent;border:0;color:var(--dim);cursor:pointer;font:600 14px Orbitron}
 .nav button[aria-pressed=true]{background:var(--holo);color:#041018}
@@ -132,14 +140,14 @@ textarea{min-height:70px;resize:vertical}
 #grid{flex:1;overflow:auto;padding:20px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;align-content:start}
 .rw{--c:var(--holo);position:relative;display:flex;flex-direction:column;background:rgba(255,255,255,.03);border:1px solid var(--line)}
 .rw.her{--c:var(--pink)}
-.ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0b1230;border:0;padding:0;cursor:pointer;display:block;width:100%}
-.ph img,.ph .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.rw.locked .ph img,.rw.locked .ph .art{filter:blur(22px) saturate(1.2);transform:scale(1.25)}
-.rw.locked .ph{cursor:default}
-.ph:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.photo{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0b1230;border:0;padding:0;cursor:pointer;display:block;width:100%}
+.photo img,.photo .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rw.locked .photo img,.rw.locked .photo .art{filter:blur(22px) saturate(1.2);transform:scale(1.25)}
+.rw.locked .photo{cursor:default}
+.photo:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .lockv{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:linear-gradient(180deg,rgba(6,9,22,.15),rgba(6,9,22,.55));color:var(--ink);text-align:center;padding:12px}
 .lk{width:72px;height:72px;display:grid;place-items:center;border:2px solid var(--c);color:var(--c);background:rgba(6,9,22,.6);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);filter:drop-shadow(0 0 10px var(--c))}
-.lk svg{width:30px;height:30px}
+.lk i{font-size:32px}
 .lockv b{font:800 16px Orbitron;color:var(--c);text-shadow:0 0 10px rgba(6,9,22,.9)}
 .lockv span{font-size:13px;color:var(--ink);text-shadow:0 1px 4px #000}
 .rb{padding:10px 12px 12px}
@@ -243,7 +251,7 @@ h1{font-size:21px}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":1796807400000,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":true},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":true},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":true},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film","hearts":2,"done":false,"isNew":true}],"rewards":[]}</script>
+<script id="data" type="application/json">{"savedAt":1796807100000,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -251,28 +259,20 @@ const LS = 'love-quests-v3';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const ICONS = {
-  coffee:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v2M11 3v2"/>',
-  gift:'<rect x="4" y="9" width="16" height="11"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-2-4-6-4-6-1s6 1 6 1c2-4 6-4 6-1s-6 1-6 1"/>',
-  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
-  bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
-  food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M7 8h4"/><path d="M17 3c-2 2-2 6 0 8v10"/>',
-  shirt:'<path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3c-1 2-5 2-8 0z"/>',
-  car:'<path d="M4 15l2-6h12l2 6v4H4z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/>',
-  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
-  cake:'<path d="M4 20h16v-7H4z"/><path d="M4 16c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0"/><path d="M8 13v-3M12 13v-3M16 13v-3"/><path d="M8 7v.5M12 6v.5M16 7v.5"/>',
-  film:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>'
-};
-const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>';
+/* Phosphor Icons (MIT licence), regular weight */
+const ICONS = 'heart hand-heart gift cake confetti champagne sparkle star crown diamond flower flower-tulip coffee fork-knife bowl-food pizza hamburger cookie ice-cream wine martini beer-stein cooking-pot popcorn film-slate music-notes game-controller book-open camera house couch bed broom wrench hammer scissors package shopping-bag shopping-cart storefront t-shirt dress sneaker car gas-pump bicycle train airplane-tilt map-pin island tent mountains park tree sun moon-stars umbrella-simple barbell soccer-ball person-simple-walk dog cat paw-print baby users-three student briefcase money hand-coins phone envelope-simple first-aid pill bandaids hospital church mosque'.split(' ');
+const ALIAS = {home:'house', bag:'shopping-bag', food:'fork-knife', shirt:'t-shirt', film:'film-slate'};
+const icn = k => ALIAS[k] || (ICONS.includes(k) ? k : 'heart');
+const CAL = '<i class="ph ph-calendar-blank" aria-hidden="true"></i>';
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const whenDate = w => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(w || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
+const fmt12 = (h, m) => `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 function fmtWhen(w, short) {
   const d = whenDate(w); if (!d) return '';
   const day = `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
   if (short) return day;
-  const h = d.getHours(), mi = String(d.getMinutes()).padStart(2, '0');
-  const t = h === 12 && mi === '00' ? '12 noon' : `${h % 12 || 12}:${mi} ${h < 12 ? 'am' : 'pm'}`;
-  return `${day}, ${t}`;
+  if (!/T/.test(w)) return day;
+  return `${day}, ${fmt12(d.getHours(), d.getMinutes())}`;
 }
 function relWhen(w) {
   const d = whenDate(w); if (!d) return '';
@@ -280,8 +280,8 @@ function relWhen(w) {
   const k = Math.round((a - b) / 864e5);
   return k === 0 ? 'today' : k === 1 ? 'tomorrow' : k > 1 ? `in ${k} days` : k === -1 ? 'yesterday' : `${-k} days ago`;
 }
-const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.heart}</svg>`;
-const LOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>';
+const ico = k => `<i class="ph ph-${icn(k)}" aria-hidden="true"></i>`;
+const LOC = '<i class="ph ph-map-pin" aria-hidden="true"></i>';
 
 let state;
 try { state = JSON.parse($('data').textContent); } catch (e) { state = {savedAt:0, people:{her:'Jiayi', him:'Arief'}, quests:[]}; }
@@ -292,6 +292,7 @@ try {
 if (!state.people) { state.people = {her:'Jiayi', him:'Arief'}; delete state.from; delete state.to; }
 for (const q of state.quests) if (q.by !== 'him' && q.by !== 'us') q.by = 'her';
 if (!Array.isArray(state.rewards)) state.rewards = [];
+for (const q of state.quests) q.icon = icn(q.icon);
 const other = k => k === 'her' ? 'him' : k === 'him' ? 'her' : 'us';
 const nm = k => k === 'us' ? `${nm('her')} & ${nm('him')}` : state.people[k] || (k === 'her' ? 'Her' : 'Him');
 
@@ -387,8 +388,8 @@ function render() {
     return `<button class="pin ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(q.title)}${q.when ? ', ' + esc(fmtWhen(q.when)) : ''}${q.place ? ' at ' + esc(q.place) : ''}">
       ${q.id === sel ? '<span class="ping"></span>' : ''}
       <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="${q.id === sel ? '#1a1f48' : '#0b1230'}" stroke="${col}" stroke-width="${q.id === sel ? 3.5 : 2.5}"/>
-      <g transform="translate(15 15)" color="${col}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.icon] || ICONS.heart}</svg></g>
       <path d="M40 4 a4 4 0 0 1 6 5 l-5 5 -5-5 a4 4 0 0 1 4-5z" fill="#ff5fa8"/></svg>
+      <i class="ph ph-${icn(q.icon)} pin-i" aria-hidden="true"></i>
       <span class="tag">${esc(q.place || fmtWhen(q.when, true) || q.title)}</span>
     </button>`;
   }).join('');
@@ -406,7 +407,7 @@ function renderCard() {
     <div class="ap">${q.by === 'us' ? `<b>+${esc(q.hearts)}♥ each</b> for ${esc(nm('her'))} and ${esc(nm('him'))}` : `<b>+${esc(q.hearts)}♥</b> ${esc(nm(q.by))} will appreciate this`}</div>
     ${q.note ? `<p class="cn">${esc(q.note)}</p>` : ''}
     ${q.when ? `<div class="cl">${CAL}<span>${esc(fmtWhen(q.when))}<span class="rel">${q.done ? '' : esc(relWhen(q.when))}</span></span></div>` : ''}
-    ${q.place ? `<div class="cl">${LOC}<span>${esc(q.place)}</span></div>` : ''}
+    ${q.place ? `<div class="cl">${LOC}<span>${esc(q.place)}</span></div>` : `<button class="addloc" type="button" data-act="loc">${LOC}<span>Add a location</span></button>`}
     <div class="btns">
       ${q.done ? '<button class="btn" type="button" data-act="undo">Reopen</button>' : '<button class="btn pri" type="button" data-act="done">Quest complete</button>'}
       <button class="btn" type="button" data-act="edit">Edit</button>
@@ -422,7 +423,7 @@ function renderCard() {
 }
 
 /* ---------- rewards ---------- */
-const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>';
+const LOCK = '<i class="ph ph-lock-simple" aria-hidden="true"></i>';
 function art(r) {
   let h = 7; for (const c of r.id + r.title) h = (h * 31 + c.charCodeAt(0)) % 360;
   const a = r.for === 'him' ? 190 + h % 60 : 300 + h % 60;
@@ -440,7 +441,7 @@ function renderGallery() {
   $('grid').innerHTML = list.map(r => {
     const ok = t >= r.cost, need = r.cost - t;
     return `<article class="rw ${r.for}${ok ? '' : ' locked'}" data-id="${esc(r.id)}">
-      <button class="ph" type="button" data-act="view" ${ok ? '' : 'tabindex="-1" aria-disabled="true"'} aria-label="${ok ? 'Open ' + esc(r.title) : 'Locked'}">
+      <button class="photo" type="button" data-act="view" ${ok ? '' : 'tabindex="-1" aria-disabled="true"'} aria-label="${ok ? 'Open ' + esc(r.title) : 'Locked'}">
         ${pic(r)}
         ${ok ? '<span class="opened">Unlocked</span>' : `<span class="lockv"><span class="lk">${LOCK}</span><b>${esc(r.cost)} ♥</b><span>${need} more ♥ to unlock</span></span>`}
       </button>
@@ -485,25 +486,34 @@ function openForm(q) {
   editing = q ? q.id : 'new';
   const v = q || {title:'', note:'', place:'', when:'', icon:'heart', hearts:side === 'us' ? 2 : 1};
   const [vd, vt] = (v.when || '').split('T');
+  const [th, tm] = vt ? vt.split(':').map(Number) : [null, 0];
+  const h12 = th == null ? '' : th % 12 || 12, ap = th != null && th >= 12 ? 'PM' : 'AM';
+  const mins = Array.from({length: 12}, (_, i) => i * 5); if (!mins.includes(tm)) mins.push(tm); mins.sort((a, b) => a - b);
+  const places = [...new Set(state.quests.map(x => x.place).filter(Boolean))];
   $('form').innerHTML = `
     <label for="f-title">Quest</label>
     <input id="f-title" maxlength="60" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring him a teh tarik' : side === 'him' ? 'Bring her coffee' : 'Movie night'}">
+    <label for="f-place">Location</label>
+    <input id="f-place" maxlength="40" list="f-places" value="${esc(v.place)}" placeholder="Pavilion Bukit Jalil">
+    <datalist id="f-places">${places.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="hint">A mall, area or landmark only. No street address or unit number.</div>
+    <label for="f-date">Date</label><input id="f-date" type="date" value="${esc(vd || '')}">
+    <label for="f-hour">Time</label>
+    <div class="time3">
+      <select id="f-hour" aria-label="Hour"><option value="">--</option>${[12,1,2,3,4,5,6,7,8,9,10,11].map(h => `<option${h === h12 ? ' selected' : ''}>${h}</option>`).join('')}</select>
+      <select id="f-min" aria-label="Minutes">${mins.map(m => `<option value="${m}"${m === tm ? ' selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}</select>
+      <select id="f-ap" aria-label="AM or PM"><option${ap === 'AM' ? ' selected' : ''}>AM</option><option${ap === 'PM' ? ' selected' : ''}>PM</option></select>
+    </div>
     <label for="f-note">Message</label>
     <textarea id="f-note" maxlength="140" placeholder="Optional">${esc(v.note)}</textarea>
-    <div class="row2">
-      <div><label for="f-date">Date</label><input id="f-date" type="date" value="${esc(vd || '')}"></div>
-      <div><label for="f-time">Time</label><input id="f-time" type="time" value="${esc(vt || '')}"></div>
-    </div>
-    <label for="f-place">Place name (optional)</label>
-    <input id="f-place" maxlength="40" value="${esc(v.place)}" placeholder="Pavilion Bukit Jalil">
-    <div class="hint">A mall, area or landmark only. No street address or unit number.</div>
     <div class="row2">
       <div><label for="f-hearts">Reward</label>
       <select id="f-hearts">${[1,2,3,5].map(n => `<option value="${n}"${+v.hearts === n ? ' selected' : ''}>+${n} ♥</option>`).join('')}</select></div>
       <div><label>&nbsp;</label><div class="hint">10 ♥ = next level</div></div>
     </div>
-    <label>Icon</label>
-    <div class="icons" id="f-icons">${Object.keys(ICONS).map(k => `<button type="button" data-icon="${k}" aria-label="${k}" aria-pressed="${k === v.icon}">${ico(k)}</button>`).join('')}</div>
+    <label for="f-isearch">Icon</label>
+    <input id="f-isearch" class="isearch" type="search" placeholder="Search icons: cake, car, movie">
+    <div class="icons" id="f-icons">${ICONS.map(k => `<button type="button" data-icon="${k}" aria-label="${k.replace(/-/g, ' ')}" title="${k.replace(/-/g, ' ')}" aria-pressed="${k === icn(v.icon)}">${ico(k)}</button>`).join('')}</div>
     <div class="btns">
       ${q ? '<button class="btn del" type="button" id="f-del">Delete</button>' : ''}
       <button class="btn" type="button" id="f-cancel">Cancel</button>
@@ -559,6 +569,7 @@ $('card').addEventListener('click', e => {
   if (a.dataset.act === 'done') { q.done = true; q.doneAt = Date.now(); save(); toast(q.by === 'us' ? `Quest complete  +${q.hearts} ♥ each` : `Quest complete  +${q.hearts} ♥ ${nm(other(q.by))}`); }
   if (a.dataset.act === 'undo') { q.done = false; save(); }
   if (a.dataset.act === 'edit') { openForm(q); return; }
+  if (a.dataset.act === 'loc') { openForm(q); $('f-place').focus(); return; }
   if (a.dataset.act === 'close') sel = null;
   render();
 });
@@ -568,6 +579,12 @@ $('form').addEventListener('click', e => {
   if (e.target.id === 'f-cancel') closeForm();
   if (e.target.id === 'f-del') { state.quests = state.quests.filter(q => q.id !== editing); sel = null; save(); closeForm(); render(); }
 });
+const SYN = {movie:'film-slate popcorn', film:'film-slate', birthday:'cake confetti gift', food:'fork-knife bowl-food pizza hamburger', drink:'coffee wine martini beer-stein', home:'house couch bed', travel:'airplane-tilt island train car', shop:'shopping-bag shopping-cart storefront', gym:'barbell', love:'heart hand-heart', date:'heart champagne', clean:'broom', fix:'wrench hammer', family:'users-three baby house', friends:'users-three confetti'};
+$('form').addEventListener('input', e => {
+  if (e.target.id !== 'f-isearch') return;
+  const t = e.target.value.trim().toLowerCase(), extra = Object.entries(SYN).filter(([k]) => t && k.startsWith(t)).map(([, v]) => v).join(' ').split(' ');
+  for (const b of $('f-icons').children) b.hidden = !!t && !b.dataset.icon.includes(t) && !extra.includes(b.dataset.icon);
+});
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   if (editing === 'names') {
@@ -576,7 +593,9 @@ $('form').addEventListener('submit', e => {
   }
   const title = $('f-title').value.trim(), place = $('f-place').value.trim();
   if (!title) { $('f-title').focus(); return; }
-  const dv = $('f-date').value, when = dv ? dv + 'T' + ($('f-time').value || '00:00') : '';
+  const dv = $('f-date').value, hv = $('f-hour').value;
+  let when = dv;
+  if (dv && hv) { const h = (+hv % 12) + ($('f-ap').value === 'PM' ? 12 : 0); when = `${dv}T${String(h).padStart(2, '0')}:${String($('f-min').value).padStart(2, '0')}`; }
   const icon = ($('f-icons').querySelector('[aria-pressed=true]') || {}).dataset?.icon || 'heart';
   const data = {title, place, when, note: $('f-note').value.trim(), hearts: +$('f-hearts').value, icon};
   if (editing === 'new') {
