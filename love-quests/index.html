@@ -178,6 +178,9 @@ input::placeholder,textarea::placeholder{color:rgba(138,163,199,.5);font-style:i
 .prof{border:1px solid var(--line);margin:14px 0 0;padding:4px 14px 14px}
 .prof legend{font:800 13px Orbitron;padding:0 6px;color:var(--pink)}
 .prof.him legend{color:var(--holo)}
+.prof.data legend{color:var(--ink)}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exp .btn{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;padding-left:6px;padding-right:6px}.exp .ph{font-size:17px}
+@media(max-width:420px){.exp{grid-template-columns:1fr}}
 #setm{max-height:calc(100vh - 32px);overflow:auto}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 .mh h2,.gh h2{display:flex;align-items:center;gap:10px}
@@ -333,6 +336,10 @@ h1{font-size:21px}
       <div class="md"><select id="b-us-d" aria-label="Anniversary day"></select><select id="b-us-m" aria-label="Anniversary month"></select></div>
     </fieldset>
     <p class="hint">Only used to place the safe-house marker roughly on the map. The area is never shown there. Area names only, never a street or unit number.</p>
+    <fieldset class="prof data" id="s-data" hidden><legend>Your data</legend>
+      <p class="hint">Download a copy of your quests, names and special days.</p>
+      <div class="exp"><button class="btn" type="button" id="x-json"><i class="ph ph-download-simple" aria-hidden="true"></i>Full backup (JSON)</button><button class="btn" type="button" id="x-csv"><i class="ph ph-table" aria-hidden="true"></i>Quest list (CSV)</button></div>
+    </fieldset>
     <div class="btns"><button class="btn" type="button" id="s-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>
   </form>
 </section>
@@ -355,7 +362,7 @@ h1{font-size:21px}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":1796809519443,"people":{"her":"Jiayi","him":"Arief"},"homes":{"her":"Kepong","him":"Cyberjaya"},"days":{"her":"01-16","him":"12-13","us":"01-24"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"Putrajaya","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
+<script id="data" type="application/json">{"savedAt":1796817821970,"people":{"her":"Jiayi","him":"Arief"},"homes":{"her":"Kepong","him":"Cyberjaya"},"days":{"her":"01-16","him":"12-13","us":"01-24"},"quests":[{"id":"qmxfzqxlz","by":"him","done":true,"isNew":false,"createdAt":1796812463015,"title":"Make it home safely","place":"desapark city","when":"2026-12-09T19:00","note":"drive slowly","hearts":2,"icon":"car","doneAt":1796817821970},{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":false,"doneAt":1796807363874},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"Putrajaya","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":false},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":false},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film-slate","hearts":2,"done":false,"isNew":false}],"rewards":[]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -922,6 +929,38 @@ if (location.hash === '#rewards') view = 'rewards';
 render();
 applyCam();
 if (window.claude && window.claude.use) window.claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
+let downloads = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; $('s-data').hidden = !d; }).catch(() => {});
+const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+async function exportFile(kind) {
+  if (!downloads) return;
+  let filename, data;
+  if (kind === 'json') {
+    filename = `aj-love-quests-backup-${stamp()}.json`;
+    data = JSON.stringify({exportedAt: new Date().toISOString(), ...state}, null, 2);
+  } else {
+    const who = b => b === 'us' ? 'Together' : `For ${nm(other(b))}`;
+    const rows = [['Quest', 'Type', 'Set by', 'Date', 'Time', 'Location', 'Message', 'Reward hearts', 'Status', 'Icon']];
+    for (const q of [...state.quests].sort(byWhen)) {
+      const [d, t] = (q.when || '').split('T');
+      const tm = t ? fmt12(...t.split(':').map(Number)) : '';
+      rows.push([q.title, who(q.by), q.by === 'us' ? 'Both' : nm(q.by), d || '', tm, q.place, q.note, q.hearts, q.done ? 'Cleared' : 'Active', icn(q.icon)]);
+    }
+    filename = `aj-love-quests-${stamp()}.csv`;
+    data = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  }
+  try { await downloads.save({filename, data}); toast('Export saved'); }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') return;
+    if (c === 'rate_limited') toast('A save is already open. Try again in a moment.');
+    else if (c === 'host_unavailable') toast('This app cannot save files. Open the page in a browser.');
+    else { toast('Export is not available here'); if (!['bad_request', 'transform_error'].includes(c)) $('s-data').hidden = true; }
+  }
+}
+$('x-json').addEventListener('click', () => exportFile('json'));
+$('x-csv').addEventListener('click', () => exportFile('csv'));
 if (window.claude && window.claude.use) window.claude.use('assets').then(a => { assets = a; }).catch(() => {});
 }
 </script>
