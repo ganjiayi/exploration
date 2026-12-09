@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a location, a date and a time in 12-hour format, and a searchable set of icons. The map can be dragged, zoomed and pinched. A crown button opens a rewards and scoreboard pop-up, where a gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
@@ -47,10 +47,14 @@ button,input,textarea,select{font:inherit;color:inherit}
 #side{position:fixed;left:16px;top:16px;bottom:16px;width:360px;display:flex;flex-direction:column;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));box-shadow:inset 0 0 40px rgba(99,242,255,.06);z-index:5}
 .hd{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
 h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
-.who{color:var(--dim);font-size:14px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .link{background:none;border:0;color:var(--holo);cursor:pointer;padding:6px 0;font-size:14px}
-.duo{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.meter{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:end}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:16px 22px 0}
+.meter{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-align:left;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.meter[aria-selected=true].her{border-color:var(--pink);background:rgba(255,95,168,.1)}
+.meter[aria-selected=true].him{border-color:var(--holo);background:rgba(99,242,255,.1)}
+.meter:focus-visible{outline:2px solid var(--gold)}
+.meter .lvl b{font:800 15px Orbitron}
+.gsub{margin:0;padding:12px 22px 4px;color:var(--dim);font-size:14px}
 .meter.him .big{color:var(--holo);text-shadow:0 0 18px rgba(99,242,255,.6)}
 .meter.him .bar i{background:var(--holo);box-shadow:0 0 10px var(--holo)}
 .whose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 20px 0}
@@ -131,12 +135,17 @@ textarea{min-height:70px;resize:vertical}
 .cn{margin:4px 0 0;font-size:15px}
 .cl{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:var(--holo);display:flex;gap:6px;align-items:center}
 .cl i{font-size:17px;flex:none}
-.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:12px;border:1px solid var(--line)}
-.nav button i{font-size:18px;vertical-align:-3px;margin-right:4px}
-.nav button{min-height:40px;background:transparent;border:0;color:var(--dim);cursor:pointer;font:600 14px Orbitron}
-.nav button[aria-pressed=true]{background:var(--holo);color:#041018}
-.nav button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
-#gal{position:fixed;left:392px;top:16px;right:16px;bottom:16px;z-index:6;display:flex;flex-direction:column;background:rgba(6,9,22,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+#scrim{position:fixed;inset:0;z-index:19;background:rgba(3,5,12,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#scrim[hidden],#setm[hidden]{display:none}
+#setm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));z-index:20;padding:22px;background:rgba(6,9,22,.96);border:1px solid var(--line);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.mh h2,.gh h2{display:flex;align-items:center;gap:10px}
+.mh h2{font:800 22px Orbitron;margin:0}
+.mh h2 i{color:var(--holo)}
+.gh h2 i{color:var(--gold);filter:drop-shadow(0 0 8px rgba(255,211,110,.6))}
+#zoom .crown{color:var(--gold);border-color:rgba(255,211,110,.45)}
+#zoom .crown:hover{border-color:var(--gold)}
+#gal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1040px,calc(100vw - 32px));max-height:min(860px,calc(100vh - 32px));z-index:20;display:flex;flex-direction:column;background:rgba(6,9,22,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
 #gal[hidden]{display:none}
 .gh{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
 .gh h2{font:800 26px/1.05 Orbitron;margin:0;flex:1 1 220px}
@@ -178,7 +187,7 @@ textarea{min-height:70px;resize:vertical}
 #rform label{margin:0 0 5px}
 #rform .btns{margin:0}
 #rform .hint{grid-column:1/-1;margin:0}
-#lb{position:fixed;inset:0;z-index:10;background:rgba(3,5,12,.94);display:grid;place-items:center;padding:20px}
+#lb{position:fixed;inset:0;z-index:30;background:rgba(3,5,12,.94);display:grid;place-items:center;padding:20px}
 #lb[hidden]{display:none}
 #lb figure{margin:0;max-width:min(900px,100%);max-height:100%;display:grid;gap:10px;justify-items:center}
 #lb img,#lb .art{max-width:100%;max-height:80vh;border:1px solid var(--line)}
@@ -186,7 +195,11 @@ textarea{min-height:70px;resize:vertical}
 #lb figcaption{font:600 16px Orbitron;text-align:center}
 #lb .gx{position:absolute;right:16px;top:16px}
 @media(max-width:700px){
-#gal{left:8px;right:8px;top:8px;bottom:8px;z-index:8}
+#gal{left:8px;top:8px;width:auto;height:auto;right:8px;bottom:8px;transform:none}
+.duo{padding:12px 14px 0;gap:8px}
+.meter{padding:10px;gap:2px 10px}
+.gsub{padding:10px 14px 2px}
+.nx{display:none}
 .gh{padding:14px}
 .gh h2{font-size:21px}
 #grid{padding:14px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -195,7 +208,7 @@ textarea{min-height:70px;resize:vertical}
 .rt{font-size:13px}
 .ra{flex-direction:column}
 }
-#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:12;background:rgba(10,16,38,.95);border:1px solid var(--pink);padding:12px 22px;font:800 16px Orbitron;color:var(--pink);text-shadow:0 0 12px var(--pink);opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:40;background:rgba(10,16,38,.95);border:1px solid var(--pink);padding:12px 22px;font:800 16px Orbitron;color:var(--pink);text-shadow:0 0 12px var(--pink);opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.ping{animation:none;transform:scale(1);opacity:.6}#toast{transition:none}}
 @media(max-width:700px){
@@ -205,7 +218,6 @@ body.cardopen #zoom{display:none}
 .hd{padding:14px 16px 10px}
 h1{font-size:21px}
 .big{font-size:26px}
-.duo{margin-top:8px}
 .whose{padding:10px 16px 0}
 .tabs{padding:10px 16px 2px}
 #list{padding:6px 10px 6px 16px}
@@ -224,6 +236,7 @@ h1{font-size:21px}
   <button type="button" id="z-in" aria-label="Zoom in"><i class="ph ph-plus" aria-hidden="true"></i></button>
   <button type="button" id="z-out" aria-label="Zoom out"><i class="ph ph-minus" aria-hidden="true"></i></button>
   <button type="button" id="z-fit" aria-label="Reset map"><i class="ph ph-arrows-in-simple" aria-hidden="true"></i></button>
+  <button type="button" id="nav-r" class="crown" aria-label="Rewards and scoreboard" title="Rewards"><i class="ph ph-crown" aria-hidden="true"></i></button>
   <button type="button" id="names" aria-label="Settings" title="Settings"><i class="ph ph-gear-six" aria-hidden="true"></i></button>
   <output id="z-val">100%</output>
 </div>
@@ -231,9 +244,6 @@ h1{font-size:21px}
 <aside id="side" aria-label="Quest log">
   <div class="hd">
     <h1>Love quests</h1>
-    <div class="who"><span id="who"></span></div>
-    <div class="duo" id="duo"></div>
-    <div class="nav"><button type="button" id="nav-q" aria-pressed="true">Quests</button><button type="button" id="nav-r" aria-pressed="false"><i class="ph ph-crown" aria-hidden="true"></i> Rewards</button></div>
   </div>
   <div class="whose">
     <button class="who-b her" id="side-her" type="button" aria-pressed="true"></button>
@@ -251,12 +261,22 @@ h1{font-size:21px}
     <p class="note" id="note">Places are names only. Beacons sit on a made-up map, never a real position.</p>
   </div>
 </aside>
-<section id="gal" hidden aria-labelledby="g-title">
+<div id="scrim" hidden></div>
+<section id="setm" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <form id="sform" autocomplete="off">
+    <div class="mh"><h2 id="s-title"><i class="ph ph-gear-six" aria-hidden="true"></i>Settings</h2><button class="gx" type="button" id="s-close" aria-label="Close settings">✕</button></div>
+    <label for="n-from">Girlfriend</label><input id="n-from" maxlength="20">
+    <label for="n-to">Boyfriend</label><input id="n-to" maxlength="20">
+    <div class="btns"><button class="btn" type="button" id="s-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>
+  </form>
+</section>
+<section id="gal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="g-title">
   <div class="gh">
-    <h2 id="g-title"></h2>
-    <div class="gsw"><button type="button" class="him" id="g-him"></button><button type="button" class="her" id="g-her"></button></div>
-    <button class="gx" type="button" id="g-close" aria-label="Back to quests">✕</button>
+    <h2 id="g-title"><i class="ph ph-crown" aria-hidden="true"></i>Rewards</h2>
+    <button class="gx" type="button" id="g-close" aria-label="Close rewards">✕</button>
   </div>
+  <div class="duo" id="duo" role="tablist" aria-label="Scoreboard"></div>
+  <p class="gsub" id="g-sub"></p>
   <form id="rform" autocomplete="off">
     <div><label for="r-title">Reward name</label><input id="r-title" maxlength="40" placeholder="Our first date"></div>
     <div><label for="r-cost">Unlocks at</label><select id="r-cost"><option value="1">1 ♥</option><option value="3">3 ♥</option><option value="5" selected>5 ♥</option><option value="10">10 ♥</option><option value="15">15 ♥</option><option value="20">20 ♥</option><option value="30">30 ♥</option><option value="50">50 ♥</option></select></div>
@@ -437,13 +457,6 @@ const done = () => mine().filter(q => q.done);
 const earned = k => state.quests.filter(q => q.done && (q.by === other(k) || q.by === 'us')).reduce((n, q) => n + (+q.hearts || 1), 0);
 
 function render() {
-  $('who').textContent = `${nm('her')} ♥ ${nm('him')}`;
-  $('duo').innerHTML = ['him', 'her'].map(k => {
-    const t = earned(k), lvl = Math.floor(t / 10) + 1, into = t % 10;
-    return `<div class="meter ${k}"><div class="big">${t}</div>
-      <div class="lvl"><b>${esc(nm(k))}</b><br>Lv ${lvl} ${k === 'him' ? 'boyfriend' : 'girlfriend'}</div>
-      <div class="bar" title="${10 - into} ♥ to level ${lvl + 1}"><i style="width:${into * 10}%"></i></div></div>`;
-  }).join('');
   for (const k of ['her', 'him', 'us']) {
     const b = $('side-' + k), open = state.quests.filter(q => q.by === k && !q.done).length;
     b.setAttribute('aria-pressed', side === k);
@@ -451,8 +464,6 @@ function render() {
     b.title = k === 'us' ? 'Quests you do together' : `${nm(k)}'s quests for ${nm(other(k))}`;
   }
   $('new').textContent = side === 'us' ? '+ New quest together' : `+ New quest for ${nm(other(side))}`;
-  $('nav-q').setAttribute('aria-pressed', view === 'quests');
-  $('nav-r').setAttribute('aria-pressed', view === 'rewards');
   renderGallery();
   $('tab-active').textContent = `Active ${active().length}`;
   $('tab-done').textContent = `Cleared ${done().length}`;
@@ -524,11 +535,17 @@ function art(r) {
 const pic = r => r.src && (/^\/_blob\//.test(r.src) || /^data:image\//.test(r.src) || /^https:\/\//.test(r.src)) ? `<img src="${esc(r.src)}" alt="" loading="lazy">` : art(r);
 function renderGallery() {
   $('gal').hidden = view !== 'rewards';
+  $('scrim').hidden = view !== 'rewards' && $('setm').hidden;
   if (view !== 'rewards') return;
   const t = earned(gfor), list = state.rewards.filter(r => r.for === gfor).sort((a, b) => a.cost - b.cost);
   const open = list.filter(r => t >= r.cost).length;
-  $('g-title').innerHTML = `<i class="ph ph-crown" aria-hidden="true" style="color:var(--gold);margin-right:8px"></i>Rewards for ${esc(nm(gfor))}<small>${t} ♥ earned · ${open} of ${list.length} unlocked · photos from ${esc(nm(other(gfor)))}</small>`;
-  for (const k of ['him', 'her']) { $('g-' + k).textContent = nm(k); $('g-' + k).setAttribute('aria-pressed', gfor === k); }
+  $('duo').innerHTML = ['him', 'her'].map(k => {
+    const e = earned(k), lvl = Math.floor(e / 10) + 1, into = e % 10;
+    return `<button type="button" role="tab" class="meter ${k}" data-k="${k}" aria-selected="${gfor === k}"><div class="big">${e}</div>
+      <div class="lvl"><b>${esc(nm(k))}</b><br>Lv ${lvl} ${k === 'him' ? 'boyfriend' : 'girlfriend'}<span class="nx"> · ${10 - into} to Lv ${lvl + 1}</span></div>
+      <div class="bar"><i style="width:${into * 10}%"></i></div></button>`;
+  }).join('');
+  $('g-sub').textContent = list.length ? `${open} of ${list.length} rewards unlocked for ${nm(gfor)} · photos from ${nm(other(gfor))}` : `No rewards for ${nm(gfor)} yet. ${nm(other(gfor))} can add a photo for ${nm(gfor)} to unlock with hearts.`;
   $('rform').classList.toggle('on', rform);
   $('grid').innerHTML = list.map(r => {
     const ok = t >= r.cost, need = r.cost - t;
@@ -564,9 +581,10 @@ async function toImage(file) {
 }
 function setView(v) {
   view = v; rform = false;
-  if (v === 'rewards') { sel = null; if (location.hash !== '#rewards') location.hash = 'rewards'; }
+  if (v === 'rewards') { if (location.hash !== '#rewards') location.hash = 'rewards'; }
   else if (location.hash === '#rewards') history.replaceState(null, '', location.pathname + location.search);
   render();
+  if (v === 'rewards') $('g-close').focus();
 }
 function lightbox(r) {
   $('lb-f').innerHTML = `${r.src ? pic(r) : art(r)}<figcaption>${esc(r.title)}</figcaption>`;
@@ -618,13 +636,11 @@ function openForm(q) {
 function closeForm() { editing = null; $('side').classList.remove('editing'); $('new').hidden = false; }
 
 function openNames() {
-  editing = 'names';
-  $('form').innerHTML = `
-    <h2 style="font:800 18px Orbitron;margin:4px 0 0">Settings</h2>
-    <label for="n-from">Girlfriend</label><input id="n-from" maxlength="20" value="${esc(nm('her'))}">
-    <label for="n-to">Boyfriend</label><input id="n-to" maxlength="20" value="${esc(nm('him'))}">
-    <div class="btns"><button class="btn" type="button" id="f-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>`;
-  $('side').classList.add('editing'); $('new').hidden = true; $('n-from').focus();
+  if (view === 'rewards') setView('quests');
+  $('n-from').value = nm('her'); $('n-to').value = nm('him');
+  $('setm').hidden = false; $('scrim').hidden = false; $('n-from').focus();
+}
+function closeNames() { $('setm').hidden = true; $('scrim').hidden = view !== 'rewards'; $('names').focus();
 }
 
 /* ---------- save: shared page when allowed, this browser otherwise ---------- */
@@ -685,10 +701,6 @@ $('form').addEventListener('input', e => {
 });
 $('form').addEventListener('submit', e => {
   e.preventDefault();
-  if (editing === 'names') {
-    state.people.her = $('n-from').value.trim() || nm('her'); state.people.him = $('n-to').value.trim() || nm('him');
-    save(); closeForm(); render(); return;
-  }
   const title = $('f-title').value.trim(), place = $('f-place').value.trim();
   if (!title) { $('f-title').focus(); return; }
   const dv = $('f-date').value, hv = $('f-hour').value;
@@ -702,10 +714,17 @@ $('form').addEventListener('submit', e => {
   } else Object.assign(state.quests.find(q => q.id === editing), data);
   save(); closeForm(); render();
 });
-$('nav-q').addEventListener('click', () => setView('quests'));
-$('nav-r').addEventListener('click', () => setView('rewards'));
+$('nav-r').addEventListener('click', () => setView(view === 'rewards' ? 'quests' : 'rewards'));
+$('s-close').addEventListener('click', closeNames);
+$('s-cancel').addEventListener('click', closeNames);
+$('sform').addEventListener('submit', e => {
+  e.preventDefault();
+  state.people.her = $('n-from').value.trim() || nm('her'); state.people.him = $('n-to').value.trim() || nm('him');
+  save(); closeNames(); render(); toast('Saved');
+});
+$('scrim').addEventListener('click', () => { if (!$('setm').hidden) closeNames(); else setView('quests'); });
+$('duo').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { gfor = b.dataset.k; rform = false; render(); } });
 $('g-close').addEventListener('click', () => setView('quests'));
-for (const k of ['him', 'her']) $('g-' + k).addEventListener('click', () => { gfor = k; rform = false; render(); });
 window.addEventListener('hashchange', () => { const v = location.hash === '#rewards' ? 'rewards' : 'quests'; if (v !== view) { view = v; render(); } });
 $('lb-x').addEventListener('click', () => { $('lb').hidden = true; });
 $('lb').addEventListener('click', e => { if (e.target.id === 'lb') $('lb').hidden = true; });
@@ -736,7 +755,7 @@ $('rform').addEventListener('submit', async e => {
   if (f) { toast('Uploading…'); try { r.src = await toImage(f); } catch (err) { toast('Could not read that photo'); return; } }
   state.rewards.push(r); rform = false; $('rform').reset(); save(); render(); toast('Reward added');
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').hidden) { $('lb').hidden = true; return; } if (e.key === 'Escape' && view === 'rewards') { setView('quests'); return; } if (e.key === 'Escape') { if (editing) closeForm(); else { sel = null; render(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').hidden) { $('lb').hidden = true; return; } if (e.key === 'Escape' && !$('setm').hidden) { closeNames(); return; } if (e.key === 'Escape' && view === 'rewards') { setView('quests'); return; } if (e.key === 'Escape') { if (editing) closeForm(); else { sel = null; render(); } } });
 {
   const pts = new Map(); let last = null;
   const mid = () => { const a = [...pts.values()]; return a.length > 1 ? {x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)} : {x: a[0].x, y: a[0].y, d: 0}; };
