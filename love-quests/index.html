@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Love Quest Map</title>
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where one partner sends missions such as bringing coffee or picking up a parcel, and the other completes them for hearts. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful and tender, dressed as a starship mission console
+   IDEA a holographic HUD mission log: she issues quests, he accepts and clears them for hearts
+   PICTURE a full-screen wireframe city hologram with glowing quest beacons and a radar ping on the selected one
+   COLOUR deep void #060914, holo cyan #63f2ff, love pink #ff5fa8, cool steel text #8aa3c7
+   TYPE Orbitron for quest titles and figures + Exo 2 for text
+   LAYOUT map full-bleed; sidebar floats on the left over it, the quest card floats by its beacon; on a phone the sidebar becomes a floating bottom sheet */
+:root{color-scheme:dark;--void:#060914;--panel:rgba(10,16,38,.82);--line:rgba(99,242,255,.28);--holo:#63f2ff;--pink:#ff5fa8;--ink:#e8f5ff;--dim:#8aa3c7;--ok:#7dffb0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+#map{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 65% 40%,#0f1f44 0%,#070b1c 60%,#04060f 100%)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+#map::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(99,242,255,.035) 0 1px,transparent 1px 4px)}
+#pins{position:absolute;inset:0}
+.pin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:pointer;width:52px;height:64px}
+.pin svg{width:52px;height:64px;filter:drop-shadow(0 0 8px rgba(99,242,255,.55))}
+.pin.done{opacity:.45}
+.pin.sel svg{filter:drop-shadow(0 0 14px var(--pink))}
+.pin:focus-visible{outline:2px solid var(--pink);outline-offset:4px;border-radius:8px}
+.ping{position:absolute;left:50%;bottom:-6px;width:90px;height:90px;margin-left:-45px;margin-bottom:-45px;border:2px solid var(--pink);border-radius:50%;pointer-events:none;animation:ping 2.2s ease-out infinite}
+@keyframes ping{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+.tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font:600 12px "Exo 2";color:var(--holo);background:rgba(6,9,20,.75);padding:1px 7px;border:1px solid var(--line)}
+#side{position:fixed;left:16px;top:16px;bottom:16px;width:360px;display:flex;flex-direction:column;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));box-shadow:inset 0 0 40px rgba(99,242,255,.06);z-index:5}
+.hd{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
+.who{color:var(--dim);font-size:14px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.link{background:none;border:0;color:var(--holo);cursor:pointer;padding:6px 0;font-size:14px}
+.meter{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end}
+.big{font:800 40px/1 Orbitron;color:var(--pink);text-shadow:0 0 18px rgba(255,95,168,.6);white-space:nowrap}
+.big small{font-size:14px;color:var(--dim);font-weight:600;margin-left:4px}
+.lvl{font-size:14px;color:var(--dim)}
+.lvl b{color:var(--ink);font-weight:600}
+.bar{grid-column:1/-1;height:6px;background:rgba(99,242,255,.12);position:relative;margin-top:6px}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--holo),var(--pink));box-shadow:0 0 10px var(--pink)}
+.tabs{display:flex;gap:6px;padding:12px 20px 4px}
+.tab{flex:1;min-height:40px;background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;font-weight:600}
+.tab[aria-selected=true]{background:rgba(99,242,255,.12);color:var(--ink);border-color:var(--holo)}
+#list{flex:1;overflow:auto;padding:8px 12px 8px 20px;margin:0;list-style:none}
+.q{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px;margin-bottom:6px;border:1px solid transparent;cursor:pointer;background:rgba(255,255,255,.02)}
+.q:hover{border-color:var(--line)}
+.q.sel{border-color:var(--pink);background:rgba(255,95,168,.08)}
+.q:focus-visible{outline:2px solid var(--holo)}
+.ic{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--holo);color:var(--holo);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.ic svg{width:22px;height:22px}
+.qt{font:600 14px/1.2 Orbitron;text-transform:uppercase;overflow-wrap:anywhere}
+.qp{font-size:13px;color:var(--dim);margin-top:3px}
+.qh{font:600 14px Orbitron;color:var(--pink);white-space:nowrap}
+.q.done .qt{text-decoration:line-through;color:var(--dim)}
+.empty{color:var(--dim);padding:24px 4px;text-align:center}
+.ft{padding:12px 20px 18px;border-top:1px solid var(--line)}
+.cta{width:100%;min-height:48px;border:0;cursor:pointer;font:800 15px Orbitron;color:#160611;background:linear-gradient(90deg,var(--pink),#ff9bd0);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.cta:focus-visible,.btn:focus-visible{outline:2px solid var(--holo);outline-offset:3px}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0;text-align:center}
+#form{flex:1;overflow:auto;padding:14px 20px;display:none}
+#side.editing #form{display:block}
+#side.editing #list,#side.editing .tabs{display:none}
+label{display:block;font-size:14px;color:var(--dim);margin:12px 0 5px}
+input,textarea,select{width:100%;font-size:16px;padding:10px 12px;background:rgba(6,9,20,.7);border:1px solid var(--line);color:var(--ink);border-radius:0}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--holo);box-shadow:0 0 0 1px var(--holo)}
+textarea{min-height:70px;resize:vertical}
+.icons{display:flex;flex-wrap:wrap;gap:6px}
+.icons button{width:44px;height:44px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer}
+.icons button[aria-pressed=true]{border-color:var(--pink);color:var(--pink);background:rgba(255,95,168,.1)}
+.icons svg{width:22px;height:22px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;min-height:44px;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn[data-act=done]{flex:2;white-space:nowrap}
+.btn[data-act=close]{flex:0 0 44px}
+.btn.pri{background:var(--holo);color:#041018;border-color:var(--holo)}
+.btn.del{color:var(--pink);border-color:rgba(255,95,168,.5)}
+.hint{font-size:13px;color:var(--dim);margin-top:6px}
+#card{position:absolute;width:min(380px,calc(100vw - 32px));background:rgba(14,18,44,.94);border-top:3px solid var(--pink);box-shadow:0 0 30px rgba(255,95,168,.25),0 18px 40px rgba(0,0,0,.5);padding:16px 18px 14px;z-index:4;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+#card[hidden]{display:none}
+.ch{display:flex;gap:12px;align-items:center}
+.chip{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--pink);color:#160611;font:800 18px Orbitron}
+.ct{font:800 19px/1.1 Orbitron;text-transform:uppercase;overflow-wrap:anywhere}
+.badge{position:absolute;right:0;top:0;background:var(--pink);color:#160611;font:800 11px Orbitron;padding:3px 8px}
+.ap{margin-top:10px;font-size:15px}
+.ap b{color:var(--pink)}
+.cn{margin:4px 0 0;font-size:15px}
+.cl{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:var(--holo);display:flex;gap:6px;align-items:center}
+.cl svg{width:15px;height:15px;flex:none}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:9;background:rgba(10,16,38,.95);border:1px solid var(--pink);padding:12px 22px;font:800 16px Orbitron;color:var(--pink);text-shadow:0 0 12px var(--pink);opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.ping{animation:none;transform:scale(1);opacity:.6}#toast{transition:none}}
+@media(max-width:700px){
+#side{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:56vh}
+.hd{padding:14px 16px 10px}
+h1{font-size:21px}
+.big{font-size:30px}
+.meter{margin-top:8px}
+.tabs{padding:10px 16px 2px}
+#list{padding:6px 10px 6px 16px}
+.ft{padding:10px 16px 12px}
+.note{display:none}
+}
+</style>
+</head>
+<body>
+<div id="map" aria-hidden="false">
+  <svg id="city" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div id="pins"></div>
+  <article id="card" hidden aria-live="polite"></article>
+</div>
+
+<aside id="side" aria-label="Quest log">
+  <div class="hd">
+    <h1>Love quests</h1>
+    <div class="who"><span id="who"></span><button class="link" id="names" type="button">Edit names</button></div>
+    <div class="meter">
+      <div class="big" id="hearts"></div>
+      <div class="lvl" id="lvl"></div>
+      <div class="bar"><i id="barfill"></i></div>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-active" aria-selected="true" type="button"></button>
+    <button class="tab" role="tab" id="tab-done" aria-selected="false" type="button"></button>
+  </div>
+  <ul id="list" role="list"></ul>
+  <form id="form" autocomplete="off"></form>
+  <div class="ft">
+    <button class="cta" id="new" type="button">+ New quest</button>
+    <p class="note" id="note">Places are names only. Beacons sit on a made-up map, never a real position.</p>
+  </div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script id="data" type="application/json">{"savedAt":0,"from":"Mei","to":"Daniel","quests":[
+{"id":"q1","title":"Bring her coffee","note":"Iced americano please. I'm so sleepy","place":"Pavilion Bukit Jalil","icon":"coffee","hearts":2,"done":false,"isNew":false},
+{"id":"q2","title":"Pick up her parcel","note":"It's the big pink box. Pleaseeeee","place":"Sunway Pyramid","icon":"bag","hearts":1,"done":false,"isNew":true},
+{"id":"q3","title":"Build furniture","note":"This apartment isn't going to furnish itself","place":"Home base","icon":"home","hearts":3,"done":false,"isNew":false},
+{"id":"q4","title":"Dinner date","note":"You pick. Somewhere with satay","place":"Jalan Alor","icon":"food","hearts":2,"done":false,"isNew":false},
+{"id":"q5","title":"I want bubble tea","note":"Brown sugar, less ice, right NOW","place":"Mid Valley Megamall","icon":"gift","hearts":1,"done":true,"isNew":false}
+]}</script>
+<script>
+{
+const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const LS = 'love-quests-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICONS = {
+  coffee:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v2M11 3v2"/>',
+  gift:'<rect x="4" y="9" width="16" height="11"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-2-4-6-4-6-1s6 1 6 1c2-4 6-4 6-1s-6 1-6 1"/>',
+  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+  bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M7 8h4"/><path d="M17 3c-2 2-2 6 0 8v10"/>',
+  shirt:'<path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3c-1 2-5 2-8 0z"/>',
+  car:'<path d="M4 15l2-6h12l2 6v4H4z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/>',
+  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.heart}</svg>`;
+const LOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>';
+
+let state;
+try { state = JSON.parse($('data').textContent); } catch (e) { state = {savedAt:0, from:'Me', to:'You', quests:[]}; }
+try {
+  const ls = JSON.parse(localStorage.getItem(LS) || 'null');
+  if (ls && ls.savedAt > state.savedAt) state = ls;
+} catch (e) {}
+
+let tab = 'active', sel = null, editing = null, artifact = null, readOnly = false, timer = 0;
+
+/* ---------- holographic city ---------- */
+function drawCity() {
+  let s = 20261209;
+  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const B = 74, G = 18;
+  let blocks = '', tall = '';
+  for (let x = -900; x < 2500; x += B + G) {
+    for (let y = -900; y < 1900; y += B * 0.62 + G) {
+      const h = B * 0.62, v = r();
+      if (v < 0.06) { blocks += `<rect x="${x}" y="${y}" width="${B}" height="${h}" fill="rgba(125,255,176,.10)" stroke="rgba(125,255,176,.35)"/>`; continue; }
+      const parts = 1 + Math.floor(r() * 3), w = B / parts;
+      for (let i = 0; i < parts; i++) {
+        const a = 0.06 + r() * 0.14;
+        blocks += `<rect x="${(x + i * w + 2).toFixed(1)}" y="${y + 2}" width="${(w - 4).toFixed(1)}" height="${h - 4}" fill="rgba(99,242,255,${a.toFixed(2)})" stroke="rgba(99,242,255,.32)" stroke-width="1"/>`;
+        if (r() < 0.05) {
+          const d = 6 + r() * 14;
+          tall += `<g><rect x="${(x + i * w + 2 - d).toFixed(1)}" y="${y + 2 - d}" width="${(w - 4).toFixed(1)}" height="${h - 4}" fill="rgba(255,95,168,.08)" stroke="rgba(255,95,168,.55)"/><path d="M${(x + i * w + 2).toFixed(1)} ${y + 2}l${-d} ${-d}M${(x + i * w + w - 2).toFixed(1)} ${y + 2}l${-d} ${-d}" stroke="rgba(255,95,168,.4)"/></g>`;
+        }
+      }
+    }
+  }
+  $('city').innerHTML = `
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(99,242,255,.05)"/></pattern>
+    <radialGradient id="fade" cx="60%" cy="45%" r="70%"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#04060f" stop-opacity=".85"/></radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#g)"/>
+  <g transform="rotate(-28 800 500)">${blocks}${tall}</g>
+  <path d="M-50 780 C 300 700, 420 860, 720 760 S 1150 560, 1650 640" fill="none" stroke="#0a3a5c" stroke-width="46"/>
+  <path d="M-50 780 C 300 700, 420 860, 720 760 S 1150 560, 1650 640" fill="none" stroke="rgba(99,242,255,.55)" stroke-width="2" stroke-dasharray="2 8"/>
+  <path d="M120 -20 C 420 260, 900 300, 1700 180" fill="none" stroke="rgba(255,226,140,.55)" stroke-width="5"/>
+  <path d="M1080 -20 C 980 360, 1180 640, 1020 1020" fill="none" stroke="rgba(255,226,140,.45)" stroke-width="4"/>
+  <circle cx="1000" cy="480" r="300" fill="none" stroke="rgba(99,242,255,.12)" stroke-dasharray="4 10"/>
+  <circle cx="1000" cy="480" r="160" fill="none" stroke="rgba(99,242,255,.1)"/>
+  <rect width="1600" height="1000" fill="url(#fade)"/>`;
+}
+
+/* ---------- beacon positions: hashed from the place name, purely decorative ---------- */
+function pos(q) {
+  let h = 2166136261;
+  for (const c of (q.place || q.id).toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const a = (h >>> 0) % 1000 / 1000, b = (h >>> 10) % 1000 / 1000;
+  const phone = innerWidth <= 700;
+  return phone ? {x: 10 + a * 80, y: 12 + b * 26} : {x: 36 + a * 56, y: 16 + b * 70};
+}
+
+const active = () => state.quests.filter(q => !q.done);
+const done = () => state.quests.filter(q => q.done);
+const totalHearts = () => done().reduce((n, q) => n + (+q.hearts || 1), 0);
+
+function render() {
+  const t = totalHearts(), lvl = Math.floor(t / 10) + 1, into = t % 10;
+  $('who').textContent = `Issued by ${state.from} for ${state.to}`;
+  $('hearts').innerHTML = `${t}<small>♥</small>`;
+  $('lvl').innerHTML = `Level <b>${lvl}</b> boyfriend<br>${10 - into} ♥ to level ${lvl + 1}`;
+  $('barfill').style.width = into * 10 + '%';
+  $('tab-active').textContent = `Active ${active().length}`;
+  $('tab-done').textContent = `Cleared ${done().length}`;
+  $('tab-active').setAttribute('aria-selected', tab === 'active');
+  $('tab-done').setAttribute('aria-selected', tab === 'done');
+
+  const items = tab === 'active' ? active() : done();
+  $('list').innerHTML = items.length ? items.map(q => `
+    <li class="q${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" tabindex="0" data-id="${esc(q.id)}">
+      <span class="ic">${ico(q.icon)}</span>
+      <span><div class="qt">${esc(q.title)}</div><div class="qp">${esc(q.place)}</div></span>
+      <span class="qh">+${esc(q.hearts)}♥</span>
+    </li>`).join('') : `<li class="empty">${tab === 'active' ? 'No active quests. Send one!' : 'Nothing cleared yet.'}</li>`;
+
+  $('pins').innerHTML = state.quests.filter(q => !q.done || q.id === sel).map(q => {
+    const p = pos(q);
+    return `<button class="pin${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(q.title)} at ${esc(q.place)}">
+      ${q.id === sel ? '<span class="ping"></span>' : ''}
+      <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="#0b1230" stroke="${q.id === sel ? '#ff5fa8' : '#63f2ff'}" stroke-width="2.5"/>
+      <g transform="translate(15 15)" color="${q.id === sel ? '#ff5fa8' : '#63f2ff'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.icon] || ICONS.heart}</svg></g>
+      <path d="M40 4 a4 4 0 0 1 6 5 l-5 5 -5-5 a4 4 0 0 1 4-5z" fill="#ff5fa8"/></svg>
+      <span class="tag">${esc(q.place)}</span>
+    </button>`;
+  }).join('');
+  renderCard();
+}
+
+function renderCard() {
+  const c = $('card'), q = state.quests.find(x => x.id === sel);
+  if (!q) { c.hidden = true; return; }
+  c.hidden = false;
+  c.innerHTML = `
+    ${q.isNew && !q.done ? '<span class="badge">New quest</span>' : ''}
+    <div class="ch"><span class="chip">${esc((state.from || '?')[0].toUpperCase())}</span><div class="ct">${esc(q.title)}</div></div>
+    <div class="ap"><b>+${esc(q.hearts)}♥</b> ${esc(state.from)} will appreciate this</div>
+    ${q.note ? `<p class="cn">${esc(q.note)}</p>` : ''}
+    <div class="cl">${LOC}<span>${esc(q.place)}</span></div>
+    <div class="btns">
+      ${q.done ? '<button class="btn" type="button" data-act="undo">Reopen</button>' : '<button class="btn pri" type="button" data-act="done">Quest complete</button>'}
+      <button class="btn" type="button" data-act="edit">Edit</button>
+      <button class="btn" type="button" data-act="close" aria-label="Close card">✕</button>
+    </div>`;
+  const p = pos(q), W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight;
+  if (W <= 700) { c.style.left = '16px'; c.style.top = '16px'; return; }
+  let x = p.x / 100 * W + 36, y = p.y / 100 * H - ch / 2 - 30;
+  if (x + cw > W - 16) x = p.x / 100 * W - cw - 36;
+  x = Math.max(392, x);
+  y = Math.min(Math.max(16, y), H - ch - 16);
+  c.style.left = x + 'px'; c.style.top = y + 'px';
+}
+
+/* ---------- form ---------- */
+function openForm(q) {
+  editing = q ? q.id : 'new';
+  const v = q || {title:'', note:'', place:'', icon:'coffee', hearts:1};
+  $('form').innerHTML = `
+    <label for="f-title">Quest</label>
+    <input id="f-title" maxlength="40" required value="${esc(v.title)}" placeholder="Bring her coffee">
+    <label for="f-note">Message</label>
+    <textarea id="f-note" maxlength="140" placeholder="Iced americano please">${esc(v.note)}</textarea>
+    <label for="f-place">Place name</label>
+    <input id="f-place" maxlength="40" required value="${esc(v.place)}" placeholder="Pavilion Bukit Jalil">
+    <div class="hint">Use a mall, area or landmark. No street address or unit number.</div>
+    <div class="row2">
+      <div><label for="f-hearts">Reward</label>
+      <select id="f-hearts">${[1,2,3,5].map(n => `<option value="${n}"${+v.hearts === n ? ' selected' : ''}>+${n} ♥</option>`).join('')}</select></div>
+      <div><label>&nbsp;</label><div class="hint">10 ♥ = next level</div></div>
+    </div>
+    <label>Icon</label>
+    <div class="icons" id="f-icons">${Object.keys(ICONS).map(k => `<button type="button" data-icon="${k}" aria-label="${k}" aria-pressed="${k === v.icon}">${ico(k)}</button>`).join('')}</div>
+    <div class="btns">
+      ${q ? '<button class="btn del" type="button" id="f-del">Delete</button>' : ''}
+      <button class="btn" type="button" id="f-cancel">Cancel</button>
+      <button class="btn pri" type="submit">${q ? 'Save' : 'Send quest'}</button>
+    </div>`;
+  $('side').classList.add('editing');
+  $('new').hidden = true;
+  $('f-title').focus();
+}
+function closeForm() { editing = null; $('side').classList.remove('editing'); $('new').hidden = false; }
+
+function openNames() {
+  editing = 'names';
+  $('form').innerHTML = `
+    <label for="n-from">Quest giver</label><input id="n-from" maxlength="20" value="${esc(state.from)}">
+    <label for="n-to">Hero</label><input id="n-to" maxlength="20" value="${esc(state.to)}">
+    <div class="btns"><button class="btn" type="button" id="f-cancel">Cancel</button><button class="btn pri" type="submit">Save</button></div>`;
+  $('side').classList.add('editing'); $('new').hidden = true; $('n-from').focus();
+}
+
+/* ---------- save: shared page when allowed, this browser otherwise ---------- */
+function save() {
+  state.savedAt = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  if (!artifact || readOnly) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const json = JSON.stringify(state).replace(/</g, '\\u003c');
+    const html = TEMPLATE.replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+    artifact.publish(html).catch(err => {
+      const m = String(err && (err.code || err.message || err));
+      if (/not_granted|not_writer/.test(m)) { readOnly = true; $('note').textContent = 'View only: ticks are kept in this browser.'; }
+    });
+  }, 900);
+}
+
+let tt = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ---------- events ---------- */
+function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x => x.id === id); if (q && q.isNew) { q.isNew = false; save(); } render(); }
+$('list').addEventListener('click', e => { const li = e.target.closest('.q'); if (li) pick(li.dataset.id); });
+$('list').addEventListener('keydown', e => { const li = e.target.closest('.q'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li.dataset.id); } });
+$('pins').addEventListener('click', e => { const b = e.target.closest('.pin'); if (b) pick(b.dataset.id); });
+$('tab-active').addEventListener('click', () => { tab = 'active'; render(); });
+$('tab-done').addEventListener('click', () => { tab = 'done'; render(); });
+$('new').addEventListener('click', () => openForm(null));
+$('names').addEventListener('click', openNames);
+$('card').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const q = state.quests.find(x => x.id === sel); if (!q) return;
+  if (a.dataset.act === 'done') { q.done = true; q.doneAt = Date.now(); save(); toast(`Quest complete  +${q.hearts} ♥`); }
+  if (a.dataset.act === 'undo') { q.done = false; save(); }
+  if (a.dataset.act === 'edit') { openForm(q); return; }
+  if (a.dataset.act === 'close') sel = null;
+  render();
+});
+$('form').addEventListener('click', e => {
+  const ib = e.target.closest('[data-icon]');
+  if (ib) { for (const b of $('f-icons').children) b.setAttribute('aria-pressed', b === ib); return; }
+  if (e.target.id === 'f-cancel') closeForm();
+  if (e.target.id === 'f-del') { state.quests = state.quests.filter(q => q.id !== editing); sel = null; save(); closeForm(); render(); }
+});
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (editing === 'names') {
+    state.from = $('n-from').value.trim() || state.from; state.to = $('n-to').value.trim() || state.to;
+    save(); closeForm(); render(); return;
+  }
+  const title = $('f-title').value.trim(), place = $('f-place').value.trim();
+  if (!title || !place) { (title ? $('f-place') : $('f-title')).focus(); return; }
+  const icon = ($('f-icons').querySelector('[aria-pressed=true]') || {}).dataset?.icon || 'heart';
+  const data = {title, place, note: $('f-note').value.trim(), hearts: +$('f-hearts').value, icon};
+  if (editing === 'new') {
+    const q = {id: 'q' + Date.now().toString(36), done: false, isNew: true, createdAt: Date.now(), ...data};
+    state.quests.unshift(q); sel = q.id; tab = 'active'; toast('Quest sent');
+  } else Object.assign(state.quests.find(q => q.id === editing), data);
+  save(); closeForm(); render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (editing) closeForm(); else { sel = null; render(); } } });
+const ro = new ResizeObserver(() => render());
+ro.observe(document.body);
+
+drawCity();
+sel = (active()[0] || {}).id || null;
+render();
+if (window.claude && window.claude.use) window.claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
+}
+</script>
+</body>
+</html>
