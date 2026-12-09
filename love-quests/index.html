@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Love Quest Map</title>
-<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests or his quests. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
+<meta name="claude:search" content="A futuristic sci-fi quest board for couples, where each partner sends the other missions such as bringing coffee or picking up a parcel, and completing them earns hearts. A switch shows her quests, his quests or quests together, each with a date and time. A rewards gallery holds exclusive photos that stay blurred behind a lock icon until enough hearts are earned. A holographic city map fills the screen, with glowing pins and a floating left sidebar listing active and completed quests. Each quest shows only a place name, never an exact location. Similar to a game mission log or HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +14,7 @@
    COLOUR deep void #060914, holo cyan #63f2ff, love pink #ff5fa8, cool steel text #8aa3c7
    TYPE Orbitron for quest titles and figures + Exo 2 for text
    LAYOUT map full-bleed; sidebar floats on the left over it, the quest card floats by its beacon; on a phone the sidebar becomes a floating bottom sheet */
-:root{color-scheme:dark;--void:#060914;--panel:rgba(10,16,38,.82);--line:rgba(99,242,255,.28);--holo:#63f2ff;--pink:#ff5fa8;--ink:#e8f5ff;--dim:#8aa3c7;--ok:#7dffb0}
+:root{color-scheme:dark;--void:#060914;--panel:rgba(10,16,38,.82);--line:rgba(99,242,255,.28);--holo:#63f2ff;--pink:#ff5fa8;--ink:#e8f5ff;--dim:#8aa3c7;--ok:#7dffb0;--gold:#ffd36e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--void);color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;overflow:hidden}
@@ -43,16 +43,21 @@ h1{font:800 26px/1.05 Orbitron,sans-serif;margin:0;letter-spacing:-.01em}
 .meter{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:end}
 .meter.him .big{color:var(--holo);text-shadow:0 0 18px rgba(99,242,255,.6)}
 .meter.him .bar i{background:var(--holo);box-shadow:0 0 10px var(--holo)}
-.whose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:12px 20px 0}
+.whose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 20px 0}
 .who-b{min-height:52px;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim);text-align:left;padding:6px 12px;line-height:1.2}
-.who-b b{display:block;font:800 14px Orbitron;color:inherit}
+.who-b b{display:block;font:800 12px/1.2 Orbitron;color:inherit}
 .who-b span{font-size:13px}
 .who-b.her[aria-pressed=true]{border-color:var(--pink);color:var(--ink);background:rgba(255,95,168,.12)}
 .who-b.her[aria-pressed=true] b{color:var(--pink)}
 .who-b.him[aria-pressed=true]{border-color:var(--holo);color:var(--ink);background:rgba(99,242,255,.12)}
 .who-b.him[aria-pressed=true] b{color:var(--holo)}
+.who-b.us[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(255,211,110,.12)}
+.who-b.us[aria-pressed=true] b{color:var(--gold)}
+.q.us,.pin.us,#card.us{--c:var(--gold)}
+.cl+.cl{margin-top:0;border-top:0;padding-top:4px}
+.rel{color:var(--dim);margin-left:4px;white-space:nowrap}
 .who-b:focus-visible{outline:2px solid var(--ink)}
-.big{font:800 34px/1 Orbitron;color:var(--pink);text-shadow:0 0 18px rgba(255,95,168,.6);white-space:nowrap}
+.big{font:700 36px/1 "Exo 2",sans-serif;color:var(--pink);text-shadow:0 0 18px rgba(255,95,168,.6);white-space:nowrap}
 .big small{font-size:14px;color:var(--dim);font-weight:600;margin-left:4px}
 .lvl{font-size:13px;color:var(--dim);line-height:1.3}
 .lvl b{color:var(--ink);font-weight:600}
@@ -207,6 +212,7 @@ h1{font-size:21px}
   <div class="whose">
     <button class="who-b her" id="side-her" type="button" aria-pressed="true"></button>
     <button class="who-b him" id="side-him" type="button" aria-pressed="false"></button>
+    <button class="who-b us" id="side-us" type="button" aria-pressed="false"></button>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-active" aria-selected="true" type="button"></button>
@@ -237,11 +243,11 @@ h1{font-size:21px}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="gx" type="button" id="lb-x" aria-label="Close photo">✕</button><figure id="lb-f"></figure></div>
 <div id="toast" role="status"></div>
 
-<script id="data" type="application/json">{"savedAt":1796806539575,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"q1","by":"her","title":"Bring her coffee","note":"Iced americano please. I'm so sleepy","place":"Pavilion Bukit Jalil","icon":"coffee","hearts":2,"done":true,"isNew":false,"doneAt":1796806539575},{"id":"q2","by":"her","title":"Pick up her parcel","note":"It's the big pink box. Pleaseeeee","place":"Sunway Pyramid","icon":"bag","hearts":1,"done":false,"isNew":true},{"id":"q3","by":"her","title":"Build furniture","note":"This apartment isn't going to furnish itself","place":"Home base","icon":"home","hearts":3,"done":false,"isNew":false},{"id":"q4","by":"her","title":"I want bubble tea","note":"Brown sugar, less ice, right NOW","place":"Mid Valley Megamall","icon":"gift","hearts":1,"done":true,"isNew":false},{"id":"q5","by":"him","title":"Cheer him on at futsal","note":"Bring the loud voice. Snacks optional","place":"Bukit Jalil","icon":"heart","hearts":2,"done":false,"isNew":false},{"id":"q6","by":"him","title":"Nasi lemak run","note":"Extra sambal, he's been good","place":"Kampung Baru","icon":"food","hearts":1,"done":false,"isNew":false},{"id":"q7","by":"him","title":"Pick a movie for tonight","note":"No horror this time","place":"Home base","icon":"car","hearts":1,"done":true,"isNew":false}],"rewards":[{"id":"r1","for":"him","title":"Our first date","cost":3,"src":""},{"id":"r2","for":"him","title":"Jiayi in her favourite dress","cost":5,"src":""},{"id":"r3","for":"him","title":"Morning selfie, just for you","cost":10,"src":""},{"id":"r4","for":"him","title":"Beach day, never posted","cost":20,"src":""},{"id":"r5","for":"her","title":"Arief's baby photo","cost":1,"src":""},{"id":"r6","for":"her","title":"Him in the suit","cost":5,"src":""},{"id":"r7","for":"her","title":"The gym mirror pic","cost":12,"src":""}]}</script>
+<script id="data" type="application/json">{"savedAt":1796807400000,"people":{"her":"Jiayi","him":"Arief"},"quests":[{"id":"b1","by":"him","title":"Birthday celebration for my love with friends","note":"","place":"","when":"2026-12-12T11:00","icon":"cake","hearts":3,"done":false,"isNew":true},{"id":"b2","by":"him","title":"Birthday celebration for my love with family","note":"","place":"","when":"2026-12-13T12:00","icon":"cake","hearts":3,"done":false,"isNew":true},{"id":"t1","by":"us","title":"Birthday celebration just us","note":"","place":"","when":"2026-12-18T11:00","icon":"heart","hearts":3,"done":false,"isNew":true},{"id":"t2","by":"us","title":"Doomsday movie night","note":"","place":"","when":"2026-12-21T14:00","icon":"film","hearts":2,"done":false,"isNew":true}],"rewards":[]}</script>
 <script>
 {
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-const LS = 'love-quests-v2';
+const LS = 'love-quests-v3';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -253,8 +259,27 @@ const ICONS = {
   food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M7 8h4"/><path d="M17 3c-2 2-2 6 0 8v10"/>',
   shirt:'<path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3c-1 2-5 2-8 0z"/>',
   car:'<path d="M4 15l2-6h12l2 6v4H4z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/>',
-  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'
+  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  cake:'<path d="M4 20h16v-7H4z"/><path d="M4 16c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0"/><path d="M8 13v-3M12 13v-3M16 13v-3"/><path d="M8 7v.5M12 6v.5M16 7v.5"/>',
+  film:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>'
 };
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const whenDate = w => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(w || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
+function fmtWhen(w, short) {
+  const d = whenDate(w); if (!d) return '';
+  const day = `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+  if (short) return day;
+  const h = d.getHours(), mi = String(d.getMinutes()).padStart(2, '0');
+  const t = h === 12 && mi === '00' ? '12 noon' : `${h % 12 || 12}:${mi} ${h < 12 ? 'am' : 'pm'}`;
+  return `${day}, ${t}`;
+}
+function relWhen(w) {
+  const d = whenDate(w); if (!d) return '';
+  const n = new Date(), a = new Date(d.getFullYear(), d.getMonth(), d.getDate()), b = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const k = Math.round((a - b) / 864e5);
+  return k === 0 ? 'today' : k === 1 ? 'tomorrow' : k > 1 ? `in ${k} days` : k === -1 ? 'yesterday' : `${-k} days ago`;
+}
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.heart}</svg>`;
 const LOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>';
 
@@ -265,10 +290,10 @@ try {
   if (ls && ls.savedAt > state.savedAt) state = ls;
 } catch (e) {}
 if (!state.people) { state.people = {her:'Jiayi', him:'Arief'}; delete state.from; delete state.to; }
-for (const q of state.quests) if (q.by !== 'him') q.by = 'her';
+for (const q of state.quests) if (q.by !== 'him' && q.by !== 'us') q.by = 'her';
 if (!Array.isArray(state.rewards)) state.rewards = [];
-const other = k => k === 'her' ? 'him' : 'her';
-const nm = k => state.people[k] || (k === 'her' ? 'Her' : 'Him');
+const other = k => k === 'her' ? 'him' : k === 'him' ? 'her' : 'us';
+const nm = k => k === 'us' ? `${nm('her')} & ${nm('him')}` : state.people[k] || (k === 'her' ? 'Her' : 'Him');
 
 let view = 'quests', gfor = 'him', rform = false, assets = null, side = 'her', tab = 'active', sel = null, editing = null, artifact = null, readOnly = false, timer = 0;
 
@@ -318,11 +343,12 @@ function pos(q) {
   return phone ? {x: 10 + a * 80, y: 12 + b * 26} : {x: 36 + a * 56, y: 16 + b * 70};
 }
 
-const mine = () => state.quests.filter(q => q.by === side);
+const byWhen = (a, b) => (a.when || '9999').localeCompare(b.when || '9999');
+const mine = () => state.quests.filter(q => q.by === side).sort(byWhen);
 const active = () => mine().filter(q => !q.done);
 const done = () => mine().filter(q => q.done);
-/* hearts are earned by the one who clears the other's quests */
-const earned = k => state.quests.filter(q => q.done && q.by === other(k)).reduce((n, q) => n + (+q.hearts || 1), 0);
+/* hearts are earned by clearing the other's quests; quests together give both the hearts */
+const earned = k => state.quests.filter(q => q.done && (q.by === other(k) || q.by === 'us')).reduce((n, q) => n + (+q.hearts || 1), 0);
 
 function render() {
   $('who').textContent = `${nm('her')} ♥ ${nm('him')}`;
@@ -332,12 +358,13 @@ function render() {
       <div class="lvl"><b>${esc(nm(k))}</b><br>Lv ${lvl} ${k === 'him' ? 'boyfriend' : 'girlfriend'}</div>
       <div class="bar" title="${10 - into} ♥ to level ${lvl + 1}"><i style="width:${into * 10}%"></i></div></div>`;
   }).join('');
-  for (const k of ['her', 'him']) {
+  for (const k of ['her', 'him', 'us']) {
     const b = $('side-' + k), open = state.quests.filter(q => q.by === k && !q.done).length;
     b.setAttribute('aria-pressed', side === k);
-    b.innerHTML = `<b>${esc(nm(k))}'s quests</b><span>${open} open for ${esc(nm(other(k)))}</span>`;
+    b.innerHTML = k === 'us' ? `<b>Together</b><span>${open} open</span>` : `<b>For ${esc(nm(other(k)))}</b><span>${open} open</span>`;
+    b.title = k === 'us' ? 'Quests you do together' : `${nm(k)}'s quests for ${nm(other(k))}`;
   }
-  $('new').textContent = `+ New quest for ${nm(other(side))}`;
+  $('new').textContent = side === 'us' ? '+ New quest together' : `+ New quest for ${nm(other(side))}`;
   $('nav-q').setAttribute('aria-pressed', view === 'quests');
   $('nav-r').setAttribute('aria-pressed', view === 'rewards');
   renderGallery();
@@ -350,19 +377,19 @@ function render() {
   $('list').innerHTML = items.length ? items.map(q => `
     <li class="q ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" tabindex="0" data-id="${esc(q.id)}">
       <span class="ic">${ico(q.icon)}</span>
-      <span><div class="qt">${esc(q.title)}</div><div class="qp">${esc(q.place)}</div></span>
+      <span><div class="qt">${esc(q.title)}</div><div class="qp">${esc([fmtWhen(q.when), q.place].filter(Boolean).join(' · '))}</div></span>
       <span class="qh">+${esc(q.hearts)}♥</span>
-    </li>`).join('') : `<li class="empty">${tab === 'active' ? `No open quests from ${esc(nm(side))}.` : 'Nothing cleared yet.'}</li>`;
+    </li>`).join('') : `<li class="empty">${tab === 'active' ? (side === 'us' ? 'No quests together yet.' : `No open quests for ${esc(nm(other(side)))}.`) : 'Nothing cleared yet.'}</li>`;
 
   $('pins').innerHTML = state.quests.filter(q => !q.done || q.id === sel).map(q => {
     const p = pos(q);
-    const col = q.by === 'him' ? '#63f2ff' : '#ff5fa8';
-    return `<button class="pin ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(nm(q.by))}'s quest: ${esc(q.title)} at ${esc(q.place)}">
+    const col = q.by === 'him' ? '#63f2ff' : q.by === 'us' ? '#ffd36e' : '#ff5fa8';
+    return `<button class="pin ${q.by}${q.done ? ' done' : ''}${q.id === sel ? ' sel' : ''}" type="button" data-id="${esc(q.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(q.title)}${q.when ? ', ' + esc(fmtWhen(q.when)) : ''}${q.place ? ' at ' + esc(q.place) : ''}">
       ${q.id === sel ? '<span class="ping"></span>' : ''}
       <svg viewBox="0 0 52 64"><path d="M26 62 C 14 46 6 38 6 26 a20 20 0 0 1 40 0 c0 12-8 20-20 36z" fill="${q.id === sel ? '#1a1f48' : '#0b1230'}" stroke="${col}" stroke-width="${q.id === sel ? 3.5 : 2.5}"/>
       <g transform="translate(15 15)" color="${col}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[q.icon] || ICONS.heart}</svg></g>
       <path d="M40 4 a4 4 0 0 1 6 5 l-5 5 -5-5 a4 4 0 0 1 4-5z" fill="#ff5fa8"/></svg>
-      <span class="tag">${esc(q.place)}</span>
+      <span class="tag">${esc(q.place || fmtWhen(q.when, true) || q.title)}</span>
     </button>`;
   }).join('');
   renderCard();
@@ -375,10 +402,11 @@ function renderCard() {
   c.className = q.by;
   c.innerHTML = `
     ${q.isNew && !q.done ? '<span class="badge">New quest</span>' : ''}
-    <div class="ch"><span class="chip">${esc(nm(q.by)[0].toUpperCase())}</span><div class="ct">${esc(q.title)}</div></div>
-    <div class="ap"><b>+${esc(q.hearts)}♥</b> ${esc(nm(q.by))} will appreciate this</div>
+    <div class="ch"><span class="chip">${q.by === 'us' ? '♥' : esc(nm(q.by)[0].toUpperCase())}</span><div class="ct">${esc(q.title)}</div></div>
+    <div class="ap">${q.by === 'us' ? `<b>+${esc(q.hearts)}♥ each</b> for ${esc(nm('her'))} and ${esc(nm('him'))}` : `<b>+${esc(q.hearts)}♥</b> ${esc(nm(q.by))} will appreciate this`}</div>
     ${q.note ? `<p class="cn">${esc(q.note)}</p>` : ''}
-    <div class="cl">${LOC}<span>${esc(q.place)}</span></div>
+    ${q.when ? `<div class="cl">${CAL}<span>${esc(fmtWhen(q.when))}<span class="rel">${q.done ? '' : esc(relWhen(q.when))}</span></span></div>` : ''}
+    ${q.place ? `<div class="cl">${LOC}<span>${esc(q.place)}</span></div>` : ''}
     <div class="btns">
       ${q.done ? '<button class="btn" type="button" data-act="undo">Reopen</button>' : '<button class="btn pri" type="button" data-act="done">Quest complete</button>'}
       <button class="btn" type="button" data-act="edit">Edit</button>
@@ -455,15 +483,20 @@ function lightbox(r) {
 /* ---------- form ---------- */
 function openForm(q) {
   editing = q ? q.id : 'new';
-  const v = q || {title:'', note:'', place:'', icon:'coffee', hearts:1};
+  const v = q || {title:'', note:'', place:'', when:'', icon:'heart', hearts:side === 'us' ? 2 : 1};
+  const [vd, vt] = (v.when || '').split('T');
   $('form').innerHTML = `
     <label for="f-title">Quest</label>
-    <input id="f-title" maxlength="40" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring her coffee' : 'Get him a teh tarik'}">
+    <input id="f-title" maxlength="60" required value="${esc(v.title)}" placeholder="${side === 'her' ? 'Bring him a teh tarik' : side === 'him' ? 'Bring her coffee' : 'Movie night'}">
     <label for="f-note">Message</label>
-    <textarea id="f-note" maxlength="140" placeholder="Iced americano please">${esc(v.note)}</textarea>
-    <label for="f-place">Place name</label>
-    <input id="f-place" maxlength="40" required value="${esc(v.place)}" placeholder="Pavilion Bukit Jalil">
-    <div class="hint">Use a mall, area or landmark. No street address or unit number.</div>
+    <textarea id="f-note" maxlength="140" placeholder="Optional">${esc(v.note)}</textarea>
+    <div class="row2">
+      <div><label for="f-date">Date</label><input id="f-date" type="date" value="${esc(vd || '')}"></div>
+      <div><label for="f-time">Time</label><input id="f-time" type="time" value="${esc(vt || '')}"></div>
+    </div>
+    <label for="f-place">Place name (optional)</label>
+    <input id="f-place" maxlength="40" value="${esc(v.place)}" placeholder="Pavilion Bukit Jalil">
+    <div class="hint">A mall, area or landmark only. No street address or unit number.</div>
     <div class="row2">
       <div><label for="f-hearts">Reward</label>
       <select id="f-hearts">${[1,2,3,5].map(n => `<option value="${n}"${+v.hearts === n ? ' selected' : ''}>+${n} ♥</option>`).join('')}</select></div>
@@ -515,7 +548,7 @@ function pick(id) { sel = sel === id ? null : id; const q = state.quests.find(x 
 $('list').addEventListener('click', e => { const li = e.target.closest('.q'); if (li) pick(li.dataset.id); });
 $('list').addEventListener('keydown', e => { const li = e.target.closest('.q'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li.dataset.id); } });
 $('pins').addEventListener('click', e => { const b = e.target.closest('.pin'); if (b) pick(b.dataset.id); });
-for (const k of ['her', 'him']) $('side-' + k).addEventListener('click', () => { side = k; tab = 'active'; sel = (active()[0] || {}).id || null; if (editing) closeForm(); render(); });
+for (const k of ['her', 'him', 'us']) $('side-' + k).addEventListener('click', () => { side = k; tab = 'active'; sel = (active()[0] || {}).id || null; if (editing) closeForm(); render(); });
 $('tab-active').addEventListener('click', () => { tab = 'active'; render(); });
 $('tab-done').addEventListener('click', () => { tab = 'done'; render(); });
 $('new').addEventListener('click', () => openForm(null));
@@ -523,7 +556,7 @@ $('names').addEventListener('click', openNames);
 $('card').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const q = state.quests.find(x => x.id === sel); if (!q) return;
-  if (a.dataset.act === 'done') { q.done = true; q.doneAt = Date.now(); save(); toast(`Quest complete  +${q.hearts} ♥ ${nm(other(q.by))}`); }
+  if (a.dataset.act === 'done') { q.done = true; q.doneAt = Date.now(); save(); toast(q.by === 'us' ? `Quest complete  +${q.hearts} ♥ each` : `Quest complete  +${q.hearts} ♥ ${nm(other(q.by))}`); }
   if (a.dataset.act === 'undo') { q.done = false; save(); }
   if (a.dataset.act === 'edit') { openForm(q); return; }
   if (a.dataset.act === 'close') sel = null;
@@ -542,9 +575,10 @@ $('form').addEventListener('submit', e => {
     save(); closeForm(); render(); return;
   }
   const title = $('f-title').value.trim(), place = $('f-place').value.trim();
-  if (!title || !place) { (title ? $('f-place') : $('f-title')).focus(); return; }
+  if (!title) { $('f-title').focus(); return; }
+  const dv = $('f-date').value, when = dv ? dv + 'T' + ($('f-time').value || '00:00') : '';
   const icon = ($('f-icons').querySelector('[aria-pressed=true]') || {}).dataset?.icon || 'heart';
-  const data = {title, place, note: $('f-note').value.trim(), hearts: +$('f-hearts').value, icon};
+  const data = {title, place, when, note: $('f-note').value.trim(), hearts: +$('f-hearts').value, icon};
   if (editing === 'new') {
     const q = {id: 'q' + Date.now().toString(36), by: side, done: false, isNew: true, createdAt: Date.now(), ...data};
     state.quests.unshift(q); sel = q.id; tab = 'active'; toast('Quest sent');
@@ -591,7 +625,7 @@ ro.observe(document.body);
 
 drawCity();
 if (location.hash === '#rewards') view = 'rewards';
-sel = view === 'quests' ? (active()[0] || {}).id || null : null;
+{ const next = state.quests.filter(q => !q.done).sort(byWhen)[0]; if (next) side = next.by; sel = view === 'quests' && next ? next.id : null; }
 render();
 if (window.claude && window.claude.use) window.claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
 if (window.claude && window.claude.use) window.claude.use('assets').then(a => { assets = a; }).catch(() => {});
